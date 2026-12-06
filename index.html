@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pay Later Experience</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a product walkthrough of a pay-later lender's customer experience, shown to product, risk, payments and partner teams
+   IDEA a two-sided film strip: the phone the shopper holds on the left, the platform's call log on the right, advancing frame by frame
+   PICTURE a live phone mock-up (merchant site, Kitepay sheets, virtual card, wallet and terminal) beside the backend calls and rules each screen triggers
+   COLOUR companion to "Inside a lending platform": white, black ink, concrete planes, safety yellow token; Kitepay cobalt #1438ff only inside the phone
+   TYPE Hanken Grotesk 600 display + Hanken Grotesk text, JetBrains Mono for calls and payloads
+   LAYOUT laptop: title and controls across the top, station rail, then phone | calls | rules/payload; 720px: phone beside a stacked right column; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111110,#f1f1ee);--mute:light-dark(#5a5a56,#a9a9a3);--plane:light-dark(#d8d8d4,#2c2c2a);--plane2:light-dark(#f1f1ee,#232321);--line:light-dark(#cdcdc8,#3b3b38);--yel:#ffe600;--red:light-dark(#b8281a,#ff7466);--org:light-dark(#a94700,#ffa865);--grn:light-dark(#1d6b3a,#6fd497);--kp:#1438ff}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.plane{background:var(--plane2)}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05;letter-spacing:-.02em;font-weight:600;margin:0 0 10px;text-wrap:balance}
+h2{font-size:clamp(24px,2.6vw,30px);line-height:1.1;letter-spacing:-.015em;font-weight:600;margin:0 0 8px;text-wrap:balance}
+h3{font-size:17px;margin:0 0 6px;font-weight:600}
+p{margin:0 0 12px}
+a{color:inherit}
+.lede{color:var(--mute);max-width:68ch}
+.note{font-size:14px;color:var(--mute)}
+.mono,pre,code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px}
+pre{background:var(--plane2);border:1px solid var(--line);padding:12px;margin:0 0 12px;overflow-x:auto;line-height:1.5;white-space:pre;max-height:360px}
+.top{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px;align-items:end}
+.ctrl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 14px}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+select,input[type=number]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:8px 10px;width:100%;border-radius:2px;min-height:44px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+button{font:inherit;font-weight:600;cursor:pointer;border:1px solid var(--ink);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:2px;min-height:44px}
+button.ghost{background:transparent;color:var(--ink)}
+button:disabled{opacity:.35;cursor:default}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--ink);border:1px solid var(--ink);grid-column:1/-1}
+.seg button{border:0;background:var(--bg);color:var(--ink);font-size:15px;padding:8px 6px;border-radius:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips button{min-height:34px;padding:4px 10px;font-size:13px;font-weight:500;background:transparent;color:var(--ink);border-color:var(--line)}
+.chips button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.lk{font-size:14px;color:var(--mute);margin-top:10px}
+/* station rail */
+.rail{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;background:var(--line);border:1px solid var(--line);margin-top:24px}
+.stn{all:unset;cursor:pointer;background:var(--bg);padding:9px 10px 10px;border-top:5px solid var(--plane);display:grid;gap:2px}
+.stn:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.stn small{font-size:12.5px;color:var(--mute)}
+.stn b{font-size:14px;font-weight:600;line-height:1.2}
+.stn.done{border-top-color:var(--ink)}
+.stn.cur{border-top-color:var(--yel);background:var(--plane2)}
+.stn.stop{border-top-color:var(--red)}
+.stn.off{color:var(--mute);cursor:default}
+.say{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:14px 0 18px}
+.say p{margin:0;flex:1 1 380px;max-width:86ch}
+.say .btns{display:flex;gap:8px;flex-wrap:wrap}
+.verdict{font-weight:600;padding:2px 8px;border:1px solid currentColor;font-size:14px;white-space:nowrap}
+.verdict.ok{color:var(--grn)}.verdict.no{color:var(--red)}.verdict.go{color:var(--mute)}
+/* stage */
+.stage{display:grid;grid-template-columns:350px minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.panel{border:1px solid var(--line);background:var(--bg);padding:14px;min-height:640px}
+.ptitle{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.calls{display:grid;gap:2px;max-height:600px;overflow:auto;padding-right:2px}
+.grp{font-size:13px;font-weight:600;color:var(--mute);padding:10px 2px 4px;position:sticky;top:0;background:var(--bg)}
+.grp.now{color:var(--ink)}
+.call{all:unset;cursor:pointer;display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:2px 8px;padding:7px 8px;border:1px solid var(--line);background:var(--plane2);font-size:13px}
+.call:hover{border-color:var(--mute)}
+.call:focus-visible{outline:2px solid var(--ink)}
+.call.sel{border-color:var(--ink);box-shadow:inset 4px 0 0 var(--yel)}
+.call.old{background:var(--bg);color:var(--mute)}
+.call .n{color:var(--mute);font-family:"JetBrains Mono",monospace;font-size:12px}
+.call .who{font-size:12.5px;color:var(--mute);overflow-wrap:anywhere}
+.call .ep{grid-column:2/4;font-family:"JetBrains Mono",monospace;font-size:12.5px;overflow-wrap:anywhere;color:var(--ink)}
+.call.old .ep{color:var(--mute)}
+.call .rt{font-family:"JetBrains Mono",monospace;font-size:12px;white-space:nowrap;text-align:right}
+.tag{font-size:11.5px;padding:0 5px;border:1px solid var(--line);margin-left:4px;white-space:nowrap;font-family:"Hanken Grotesk",sans-serif}
+.tag.ext{border-color:var(--org);color:var(--org)}
+.tag.ev{border-color:var(--mute)}
+.bad{color:var(--red)}
+.call.new{animation:in .35s both;animation-delay:calc(var(--d)*90ms)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.call.new{animation:none}}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--line);margin-bottom:12px}
+.tabs button{background:transparent;color:var(--mute);border:0;border-bottom:3px solid transparent;border-radius:0;padding:8px 12px;min-height:40px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.rg{margin-bottom:16px}
+.rg h3{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:15px;margin-bottom:2px}
+.rg .meta{font-size:12.5px;color:var(--mute);margin-bottom:6px}
+.rule{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:2px 8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.rule .ic{font-weight:700}
+.rule .ic.ok{color:var(--grn)}.rule .ic.no{color:var(--red)}.rule .ic.set{color:var(--mute)}
+.rule .v{font-family:"JetBrains Mono",monospace;font-size:12.5px;text-align:right;overflow-wrap:anywhere;max-width:16ch}
+.rule .c{grid-column:2/4;font-size:12.5px;color:var(--mute)}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;font-size:14px;margin-bottom:12px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;font-family:"JetBrains Mono",monospace;font-size:13px;overflow-wrap:anywhere}
+/* phone */
+.phone{width:350px;max-width:100%;height:700px;background:#0e0e0e;border-radius:46px;padding:11px;box-shadow:0 0 0 1px #3a3a3a,0 18px 40px -24px rgba(0,0,0,.5);position:relative;margin:0 auto}
+.scr{height:100%;border-radius:36px;overflow:hidden;background:#fff;color:#151515;display:flex;flex-direction:column;font-size:14px;line-height:1.4;color-scheme:light}
+.scr.dark{background:#000;color:#f5f5f5}
+.sb{display:flex;justify-content:space-between;align-items:center;padding:12px 26px 6px;font-size:14px;font-weight:600;flex:none}
+.sb i{display:inline-block;width:22px;height:11px;border:1.5px solid currentColor;border-radius:3px;position:relative}
+.sb i::after{content:"";position:absolute;inset:1.5px 4px 1.5px 1.5px;background:currentColor;border-radius:1px}
+.url{margin:2px 14px 8px;background:#eeeeec;border-radius:10px;padding:6px 10px;font-size:13px;color:#444;text-align:center;flex:none}
+.pc{flex:1;overflow:auto;padding:4px 18px 18px;display:flex;flex-direction:column;gap:10px}
+.mh{display:flex;justify-content:space-between;align-items:center;padding:10px 18px;color:#fff;font-weight:800;letter-spacing:.01em;flex:none}
+.pt{font-size:19px;font-weight:700;line-height:1.2;margin:4px 0 0}
+.ps{font-size:13px;color:#5d5d5a}
+.pcard{border:1px solid #e2e2de;border-radius:14px;padding:12px}
+.prow{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.prow b{white-space:nowrap}
+.pbtn{all:unset;box-sizing:border-box;cursor:pointer;display:block;text-align:center;border-radius:24px;padding:13px;font-weight:700;color:#fff;background:#151515;margin-top:auto}
+.pbtn:focus-visible{outline:3px solid var(--yel)}
+.pbtn.kp{background:var(--kp)}
+.pbtn.ln{background:#fff;color:#151515;border:1.5px solid #151515}
+.kpl{display:flex;align-items:center;gap:6px;font-weight:800;font-size:18px;color:var(--kp);letter-spacing:-.01em}
+.msg{font-size:13px;color:#333;background:#f3f4ff;border-radius:10px;padding:8px 10px}
+.msg b{color:var(--kp)}
+.pm{display:grid;grid-template-columns:20px minmax(0,1fr);gap:4px 10px;align-items:start;padding:11px 12px;border:1px solid #e2e2de;border-radius:12px}
+.pm.on{border:2px solid var(--kp)}
+.dot{width:18px;height:18px;border-radius:50%;border:2px solid #9a9a96;margin-top:1px}
+.on .dot{border:6px solid var(--kp)}
+.opt{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:2px 10px;padding:11px 12px;border:1px solid #e2e2de;border-radius:12px}
+.opt.on{border:2px solid var(--kp);background:#f6f7ff}
+.opt:focus-visible{outline:3px solid var(--yel)}
+.opt.na{cursor:default;opacity:.55}
+.opt .amt{font-weight:700;white-space:nowrap;text-align:right}
+.opt .sub{grid-column:2/4;font-size:12.5px;color:#5d5d5a}
+.badge{display:inline-block;font-size:11.5px;font-weight:700;background:#e7fbe9;color:#0f6b25;border-radius:6px;padding:1px 6px;margin-left:4px}
+.tila{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1.5px solid #151515;font-size:12px}
+.tila div{padding:7px 8px;border:.5px solid #151515}
+.tila b{display:block;font-size:15px;white-space:nowrap}
+.sched{display:grid;gap:4px;font-size:13px}
+.vcc{border-radius:16px;aspect-ratio:1.586;padding:16px;color:#fff;background:linear-gradient(135deg,#1438ff,#0a1a8f);display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 10px 24px -14px #0a1a8f;flex:none}
+.vcc .num{font-family:"JetBrains Mono",monospace;font-size:17px;letter-spacing:.06em}
+.vcc .row{display:flex;justify-content:space-between;font-size:12px;align-items:end}
+.field{border:1px solid #cfcfca;border-radius:8px;padding:6px 10px;font-size:12px;color:#77776f}
+.field b{display:block;color:#151515;font-family:"JetBrains Mono",monospace;font-size:14px;font-weight:500}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ok-ic{width:56px;height:56px;border-radius:50%;background:#0f8a35;color:#fff;display:grid;place-items:center;font-size:30px;font-weight:700;margin:6px auto 0}
+.no-ic{background:#c4271a}
+.term{background:#2b2b2b;border-radius:18px;padding:12px;color:#fff;margin:0 10px;flex:none}
+.term .lcd{background:#cfe3c9;color:#122;border-radius:6px;padding:8px 10px;font-family:"JetBrains Mono",monospace;font-size:13px;display:grid;gap:2px}
+.notif{background:rgba(245,245,245,.96);border-radius:16px;padding:10px 12px;font-size:13px;box-shadow:0 6px 18px -8px rgba(0,0,0,.35);color:#151515}
+.notif b{display:block}
+.ph-note{text-align:center;font-size:13px;color:var(--mute);margin-top:10px}
+/* sections below */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+.plans{display:grid;gap:2px;margin-top:16px;background:var(--line);border:1px solid var(--line)}
+.prw{display:grid;grid-template-columns:minmax(9em,1.1fr) minmax(0,2.4fr) repeat(3,minmax(5.5em,.6fr));gap:12px;align-items:center;background:var(--bg);padding:10px 12px;font-size:14px}
+.prw.h{font-size:13px;color:var(--mute);background:var(--plane2)}
+.prw .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.prw.na{color:var(--mute)}
+.strip{display:flex;gap:2px;height:22px}
+.strip i{display:block;height:100%;background:var(--ink)}
+.strip i.int{background:var(--org)}
+.na .strip i{background:var(--plane)}
+.path{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:16px 0}
+.hop{flex:1 1 130px;border:1px solid var(--line);background:var(--bg);padding:10px;display:grid;align-content:start;gap:2px;border-top:5px solid var(--ink)}
+.hop.kp{border-top-color:var(--yel);background:var(--plane2)}
+.hop.ex{border-top-color:var(--org)}
+.hop b{font-size:14px}.hop span{font-size:13px;color:var(--mute)}.hop code{font-size:12px;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px;background:var(--plane2)}
+td.mono{font-size:12.5px;overflow-wrap:anywhere}
+.evs{display:grid;gap:2px;max-height:420px;overflow:auto}
+.evr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;padding:6px 10px;background:var(--bg);border:1px solid var(--line);font-size:13px}
+.evr code{overflow-wrap:anywhere}
+.foot{font-size:14px;color:var(--mute)}
+@media(max-width:1100px){.stage{grid-template-columns:350px minmax(0,1fr)}.stage .pnl2{grid-column:2}.stage .pnl1{min-height:0}.panel{min-height:0}.calls{max-height:380px}}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr);gap:18px}.rail{grid-template-columns:repeat(3,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}.stage .pnl2{grid-column:auto}.prw{grid-template-columns:minmax(0,1fr) repeat(2,auto);gap:4px 10px}.prw .strip{grid-column:1/-1;grid-row:2}.prw .hide{display:none}}
+@media(max-width:600px){.seg{grid-template-columns:repeat(2,minmax(0,1fr))}.ctrl{grid-template-columns:minmax(0,1fr)}.rail{grid-template-columns:repeat(2,minmax(0,1fr))}.phone{height:660px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-family:"Hanken Grotesk",sans-serif;font-size:13px}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:0">
+ <div class="in top">
+  <div>
+   <h1>Pay later, four ways: at checkout, by applying directly, on a card to go and with a tap in store</h1>
+   <p class="lede">What the shopper sees on their phone, frame by frame, and every rule, API call, card-network message and event the platform runs behind it. The lender is Kitepay, a fictional wallet and pay-later provider. A shopper can borrow at a merchant's checkout, apply directly in the Kitepay app and use the approval later, or take a single-use virtual card that works anywhere for 48 hours, online or through Apple Wallet. Pick a journey and a shopper, then step through.</p>
+   <p class="lk">Companion to <a href="https://prernaprasad.github.io/lending-platform-demo/">Inside a lending platform</a>, which shows the origination engine in depth.</p>
+  </div>
+  <form class="ctrl" id="ctrl" autocomplete="off">
+   <div class="seg" role="group" aria-label="Journey" id="jour"></div>
+   <label class="f"><span id="merL">Merchant</span><select id="mer"></select></label>
+   <label class="f">Shopper<select id="cus"></select></label>
+   <div style="grid-column:1/-1"><label class="f"><span id="amtL">Cart total (USD)</span><input type="number" id="amt" min="10" max="10000" step="0.01" value="499"></label>
+    <div class="chips" id="amts"></div></div>
+  </form>
+ </div>
+</header>
+
+<section class="band" style="padding-top:0">
+ <div class="in">
+  <div class="rail" id="rail" aria-label="Journey steps"></div>
+  <div class="say"><p id="say"></p><div class="btns"><button class="ghost" id="back" type="button">Back</button><button id="next" type="button">Next step</button><button class="ghost" id="play" type="button">Play</button><button class="ghost" id="restart" type="button">Restart</button></div></div>
+  <div class="stage">
+   <div><div class="phone"><div class="scr" id="scr"></div></div><p class="ph-note" id="phn"></p></div>
+   <div class="panel pnl1">
+    <div class="ptitle"><h3 style="margin:0">Backend calls</h3><span class="note" id="cn"></span></div>
+    <div class="calls" id="calls" aria-live="polite"></div>
+   </div>
+   <div class="panel pnl2">
+    <div class="tabs" role="tablist"><button role="tab" id="tRules" aria-selected="true" type="button">Rules run in this step</button><button role="tab" id="tCall" aria-selected="false" type="button">Selected call</button></div>
+    <div id="det"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band plane" id="offers">
+ <div class="in">
+  <h2>Offer presentment: what the cart total unlocks</h2>
+  <p class="lede">Before sign-in, the merchant page can only show a representative message ("as low as") from the pricing grid, with no credit check. After sign-in and a soft credit pull, the shopper sees personal offers: each plan below is drawn to scale, one block per payment, orange where interest is added. Change the cart total above or here.</p>
+  <div class="chips" id="amts2"></div>
+  <div class="plans" id="plans"></div>
+  <p class="note" style="margin-top:10px" id="planNote"></p>
+  <h3 style="margin-top:28px">Pricing grid (config, owned by Product and Credit Risk)</h3>
+  <div class="scroll"><table class="stack" id="grid"></table></div>
+ </div>
+</section>
+
+<section class="band" id="rails">
+ <div class="in">
+  <h2 id="pathH"></h2>
+  <p class="lede" id="pathL"></p>
+  <div class="path" id="path"></div>
+  <h3 style="margin-top:28px">Three ways a purchase reaches the loan</h3>
+  <p class="note">The credit decision and the loan are the same in every journey. What changes is how the merchant is connected, how the payment travels and when the loan books.</p>
+  <div class="scroll"><table class="stack" id="rtab"></table></div>
+ </div>
+</section>
+
+<section class="band plane" id="catalog">
+ <div class="in">
+  <h2>Every rule, where it runs and who owns it</h2>
+  <p class="lede">Rules are versioned config evaluated by one generic rules engine. A failure at presentment hides the option; a failure at credit decision is a decline with an adverse action notice; a failure at card authorization is a declined card with an ISO 8583 response code.</p>
+  <div class="scroll"><table class="stack" id="cat"></table></div>
+ </div>
+</section>
+
+<section class="band" id="events">
+ <div class="in two">
+  <div>
+   <h2>Event stream for this run</h2>
+   <p class="lede">Every state change publishes an event with the same correlation id, so servicing, risk monitoring, finance and the merchant's dashboard all read one story. This list fills in as you step through.</p>
+   <div class="evs" id="evs"></div>
+  </div>
+  <div>
+   <h2>Where the money goes</h2>
+   <p class="lede">Who pays and who is paid for the cart total above, in the journey you picked.</p>
+   <div id="money"></div>
+  </div>
+ </div>
+</section>
+
+<footer class="band plane" style="padding-block:24px">
+ <div class="in foot">Kitepay, the merchants, banks, processors, shoppers, rates and identifiers are fictional, for illustration. APRs and fees are sample values, not a pricing recommendation. Wallet and network steps are simplified.</div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fm=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fm0=c=>'$'+Math.round(c/100).toLocaleString('en-US');
+const T0=new Date();
+const addD=d=>{const x=new Date(T0);x.setDate(x.getDate()+d);return x};
+const addH=h=>{const x=new Date(T0);x.setHours(x.getHours()+h);return x};
+const fdt=d=>d.toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const addM=m=>{const x=new Date(T0);x.setMonth(x.getMonth()+m);return x};
+const fd=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const p2=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+const stamp=ms=>{const d=new Date(T0);d.setHours(14,2,11,0);d.setTime(d.getTime()+ms);return `${ymd(d)}T${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}.${String(d.getMilliseconds()).padStart(3,'0')}-08:00`};
+
+/* ---------- reference data ---------- */
+const RESTRICTED={'7995':'Betting and casino gambling','6051':'Quasi-cash','4829':'Money transfer','5993':'Tobacco','6211':'Securities brokers'};
+const MER={
+ alder:{name:'Alder & Ash Home',dom:'alderandash.example',mcc:'5722',mn:'Household appliance stores',status:'active',pl:true,cb:0.21,mid:'mer_AA20417',item:'Linea espresso machine',col:'#3b2a1e',art:'esp'},
+ coast:{name:'Coastline Gadgets',dom:'coastlinegadgets.example',mcc:'5732',mn:'Electronics stores',status:'active',pl:true,cb:1.84,mid:'mer_CG88102',item:'Noise-cancelling headphones',col:'#0b6e8a',art:'box'},
+ lucky:{name:'Lucky Star Gaming',dom:'luckystar.example',mcc:'7995',mn:'Betting and casino gambling',status:'active',pl:true,cb:0.40,mid:'mer_LS30091',item:'Casino credit bundle',col:'#b3122e',art:'box'},
+ trail:{name:'Trailhead Outfitters',dom:'trailhead.example',mcc:'5941',mn:'Sporting goods stores',status:'not a Kitepay partner',cb:0.30,mid:'447120983',item:'Four-season tent',col:'#2f5d3a',art:'tent'},
+ bright:{name:'Brightline Electronics',dom:'',mcc:'5732',mn:'Electronics stores',mid:'552018847',item:'Soundbar',col:'#111111'},
+ luckyc:{name:'Lucky Star Casino',dom:'',mcc:'7995',mn:'Betting and casino gambling',mid:'660291004',item:'Casino chips',col:'#b3122e'}
+};
+const JOUR={
+ checkout:{name:'Online checkout',mer:[['alder','Alder & Ash Home: eligible'],['coast','Coastline Gadgets: chargeback ratio too high'],['lucky','Lucky Star Gaming: restricted MCC 7995']],
+  st:['Cart','Checkout','Log in','Choose a plan','Review and agree','Order placed'],ml:'Merchant',al:'Cart total (USD)'},
+ apply:{name:'Apply in Kitepay',mer:[['pi4','Pay in 4'],['monthly','Pay monthly'],['instore','Pay in store (card to go)'],['card','Kitepay Credit Card (physical)']],
+  st:['Borrow entry points','Product details','Application','Decision','Accept and activate','Ready to use'],ml:'Product applied for',al:'Amount requested (pay later products)'},
+ vcc:{name:'Card to go, online',mer:[['trail','Used at Trailhead Outfitters within 48 hours'],['over','Total with tax above the approved amount'],['lucky','Used at Lucky Star Gaming: restricted category'],['expire','Never used: expires after 48 hours']],
+  st:['Get approved','Choose a plan','Review and agree','Virtual card issued','Pay at any store','Order placed'],ml:'What happens with the card',al:'Amount to approve (USD)'},
+ pos:{name:'Card to go, in store',mer:[['bright','Tapped at Brightline Electronics'],['over','Register total above the approved amount'],['luckyc','Tapped at Lucky Star Casino: restricted category'],['expire','Never used: expires after 48 hours']],
+  st:['Get approved','Choose a plan','Review and card','Add to Apple Wallet','Tap to pay','Plan started'],ml:'What happens with the card',al:'Amount to approve (USD)'}
+};
+const CUS={
+ dana:{name:'Dana R.',id:'cus_DR2219',email:'dana.r@example.com',ph:'2210',country:'US',state:'CA',age:34,kyc:'VERIFIED',lim:[],pastDue:0,open:1,tenure:2210,score:712,file:'full',pd:2.1,fraud:118,income:680000,housing:210000,ssn4:'4471',spend:250000,tier:'A',lbl:'Dana R.: approved for every plan'},
+ sam:{name:'Sam O.',id:'cus_SO7731',email:'sam.o@example.com',ph:'5604',country:'US',state:'TX',age:23,kyc:'VERIFIED',lim:[],pastDue:0,open:0,tenure:96,score:null,file:'thin',pd:5.8,fraud:204,income:310000,housing:80000,ssn4:'9052',spend:60000,tier:'T',lbl:'Sam O.: thin credit file, Pay in 4 up to $600'},
+ riley:{name:'Riley C.',id:'cus_RC4410',email:'riley.c@example.com',ph:'8817',country:'US',state:'OH',age:41,kyc:'VERIFIED',lim:[],pastDue:0,open:2,tenure:1450,score:571,file:'full',pd:14.2,fraud:181,income:420000,housing:150000,ssn4:'6630',spend:0,tier:'D',lbl:'Riley C.: declined at credit decision'},
+ marco:{name:'Marco V.',id:'cus_MV0952',email:'marco.v@example.com',ph:'3349',country:'US',state:'NY',age:29,kyc:'VERIFIED',lim:['IDENTITY_HOLD'],pastDue:0,open:0,tenure:310,score:688,file:'full',pd:3.0,fraud:240,income:520000,housing:180000,ssn4:'2187',spend:150000,tier:'A',lbl:'Marco V.: restricted account, offer never shown'}
+};
+const PLANS=[
+ {id:'pi4',name:'Pay in 4',n:4,every:'every 2 weeks',apr:0,min:30,max:1500,code:'pay_in_4_US'},
+ {id:'m3',name:'Pay monthly, 3 months',n:3,every:'monthly',apr:7.99,min:199,max:5000,code:'pay_monthly_US'},
+ {id:'m6',name:'Pay monthly, 6 months',n:6,every:'monthly',apr:11.99,min:199,max:5000,code:'pay_monthly_US'},
+ {id:'m12',name:'Pay monthly, 12 months',n:12,every:'monthly',apr:15.99,min:199,max:5000,code:'pay_monthly_US'},
+ {id:'m24',name:'Pay monthly, 24 months',n:24,every:'monthly',apr:19.99,min:1000,max:5000,code:'pay_monthly_US'}
+];
+const AMTS=[49,199,499,1200,3000];
+
+/* ---------- state ---------- */
+const S={j:'checkout',m:'alder',c:'dana',amt:499,offer:null,step:0,sel:-1,tab:'rules',seen:0};
+let RUN=null,timer=null;
+
+/* ---------- pricing ---------- */
+function calc(p,c){
+ if(p.apr===0){const b=Math.floor(c/4);return{pay:b,first:c-3*b,total:c,fin:0}}
+ const r=p.apr/1200,pay=Math.round(c*r/(1-Math.pow(1+r,-p.n))),total=pay*p.n;
+ return{pay,first:pay,total,fin:total-c};
+}
+function offersFor(cu,c,personal){
+ return PLANS.map(p=>{let why='';
+  if(c<p.min*100) why=`From ${fm0(p.min*100)}`;
+  else if(c>p.max*100) why=`Up to ${fm0(p.max*100)}`;
+  else if(personal){
+   if(p.apr>0&&cu.file==='thin') why='Needs an established credit file';
+   else if(c>cu.spend) why=`Above approved amount of ${fm0(cu.spend)}`;
+  }
+  const k=calc(p,c);
+  if(!why&&personal&&p.apr>0&&k.pay>cu.income*.15) why='Payment above 15% of income';
+  return{...p,...k,ok:!why,why};
+ });
+}
+const declined=cu=>cu.fraud>650||(cu.score!==null&&cu.score<600)||cu.pd>9;
+function schedule(o){
+ return Array.from({length:o.n},(_,i)=>({d:o.apr===0?addD(14*i):addM(i+1),a:i===0?o.first:o.pay}));
+}
+
+/* ---------- rules ---------- */
+const R=(n,v,cfg,ok)=>({n,v:String(v),cfg,ok});
+const G=(g,set,own,rs)=>({g,set,own,rs});
+function merchantRules(m,c){return G('Merchant eligibility','merchant_presentment@v14','Merchant Risk + Partnerships',[
+ R('Merchant account active',m.status,'status = active',m.status==='active'),
+ R('Pay later enabled in merchant contract',m.pl?'enabled':'disabled','pay_later_enabled = true',!!m.pl),
+ R('MCC not restricted',m.mcc,'not in 7995, 6051, 4829, 5993, 6211',!RESTRICTED[m.mcc]),
+ R('Chargeback ratio, trailing 90 days',m.cb.toFixed(2)+'%','≤ 1.00%',m.cb<=1),
+ R('Cart within merchant pay-later range',fm(c),'$30.00 to $5,000.00',c>=3000&&c<=500000),
+ R('Merchant country and currency','US / USD','US / USD',true)])}
+function cartRules(m,c){return G('Cart and order','checkout_cart@v5','Product + Compliance',[
+ R('No excluded items (gift cards, cash equivalents)','1 item, '+m.mcc,'no SKU in excluded categories',true),
+ R('Ship-to country','US','US only',true),
+ R('Order amount matches session',fm(c),'= cart total',true)])}
+function presRules(cu){return G('Consumer presentment','consumer_presentment@v22','Product + Compliance',[
+ R('Country of residence',cu.country,'= US',cu.country==='US'),
+ R('Age',cu.age,'≥ 18',cu.age>=18),
+ R('Account limitations',cu.lim.length?cu.lim.join(', '):'none','none open',!cu.lim.length),
+ R('Identity verified (CIP)',cu.kyc,'= VERIFIED',cu.kyc==='VERIFIED'),
+ R('Past-due pay-later loans',cu.pastDue,'= 0',cu.pastDue===0),
+ R('Open pay-later loans',cu.open,'< 5',cu.open<5),
+ R('Sanctions screening','clear','no OFAC match',true)])}
+function riskRules(cu){return G('Session risk','login_risk@v8','Fraud Risk',[
+ R('Device and session risk score',cu.fraud,'≤ 650',cu.fraud<=650),
+ R('One-time code verified','yes','required for new device',true)])}
+function decRules(cu,sel){const d=declined(cu);return G('Credit decision','pay_later_US@v31','Credit Risk',[
+ R('Fraud score',cu.fraud,'≤ 650',cu.fraud<=650),
+ R('Credit score (soft pull)',cu.score??'none, 2 tradelines',cu.score===null?'thin file: Pay in 4 policy':'≥ 600',cu.score===null||cu.score>=600),
+ R('Probability of default',cu.pd.toFixed(1)+'%','≤ 9.0%',cu.pd<=9),
+ R('Payment-to-income, monthly plans',sel&&sel.apr>0?(sel.pay/cu.income*100).toFixed(1)+'%':'n/a','≤ 15%',true),
+ R('Spending power',d?'none':fm0(cu.spend),'grid by score band and income',d?null:true)])}
+function acceptRules(sel){return G('Acceptance','offer_acceptance@v3','Compliance',[
+ R('Offer still valid',sel.id,'expires 30 minutes after presentment',true),
+ R('Disclosure version current','TILA-2026.11','latest approved version',true),
+ R('E-sign consent captured','yes','required before agreement',true),
+ R('Autopay instrument verified','debit •• 4821','card or bank account on file',true)])}
+const ctl=(n,v,cfg)=>R(n,v,cfg,null);
+
+/* ---------- ids ---------- */
+function ider(seed){let s=0;for(const ch of seed)s=(s*31+ch.charCodeAt(0))%2147483647;s=s||7;const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+ return(p,n=10)=>p+'_'+Array.from({length:n},()=>{s=s*16807%2147483647;return A[s%A.length]}).join('');}
+
+/* ---------- build a run ---------- */
+const EXT=new Set(['merchant-site','merchant-server','merchant-gateway','acquirer','card-network','issuer-processor','harbor-state-bank','bureau','apple-wallet','network-tsp','pos-terminal','identity-vendor','ridgeline-national-bank','card-bureau']);
+function build(){
+ const J=S.j,cu=CUS[S.c],c=Math.round(S.amt*100);
+ const id=ider(J+S.m+S.c+c);
+ const corr=id('corr',12),sess=id('cs'),app=id('app'),dec=id('dec'),loan=id('ln'),card=id('card'),ord=id('ORD',8),tok=id('tok'),idem=()=>id('idem',16);
+ let t=0;const steps=[];let cur=null;
+ const H=(k,o={})=>({'X-Correlation-Id':corr,...(k?{'Idempotency-Key':idem()}:{}),...o});
+ const call=(from,to,m,p,ms,req,res,o={})=>{t+=ms;cur.calls.push({from,to,m,p,ms,req,res,st:o.st??(m==='POST'?201:200),h:o.h??H(m==='POST'),at:stamp(t),ext:EXT.has(to)||EXT.has(from),bad:o.bad})};
+ const ev=(from,type,data,bad)=>{t+=2;cur.calls.push({from,to:'event-bus',m:'EVENT',p:type,ms:2,ev:true,bad,at:stamp(t),req:{specversion:'1.0',id:id('evt',8),type,source:from,time:stamp(t),correlationid:corr,data},res:null})};
+ const step=(say,scr,rules,note)=>{cur={say,scr,rules,note,calls:[]};steps.push(cur);return cur};
+ let stop=null;const end=(kind,text)=>{stop={kind,text}};
+
+ const offers=offersFor(cu,c,true);
+ const sel=offers.find(o=>o.id===S.offer&&o.ok)||offers.find(o=>o.ok)||null;
+ S.offer=sel?sel.id:null;
+ const pres=presRules(cu),presOk=pres.rs.every(r=>r.ok!==false);
+ const dcl=declined(cu),noOffer=!dcl&&!sel;
+ const channel={checkout:'online_checkout',apply:'direct',vcc:'virtual_card',pos:'in_store_wallet'}[J];
+ const ctx={J,cu,c,offers,sel,corr,app,loan,card,ord,tok,dec};
+
+ const presCalls=(from)=>{
+  call(from,'presentment-service','GET',`/v1/customers/${cu.id}/lending-eligibility?channel=${channel}&amount=${c}`,22,null,{eligible:presOk,products:presOk?['pay_in_4_US','pay_monthly_US']:[],reason_codes:presOk?[]:cu.lim.map(l=>'ACCOUNT_'+l)});
+  call('presentment-service','account-service','GET',`/v1/accounts/${cu.id}/profile`,31,null,{country:cu.country,state:cu.state,age:cu.age,kyc_status:cu.kyc,tenure_days:cu.tenure,limitations:cu.lim});
+  call('presentment-service','loan-service','GET',`/v1/loans?customer=${cu.id}&status=open,past_due`,18,null,{open_count:cu.open,past_due_count:cu.pastDue});
+  call('presentment-service','compliance-screening','POST','/v1/screenings',64,{subject:cu.id,lists:['OFAC_SDN','OFAC_NONSDN']},{match:false});
+  call('presentment-service','rules-engine','POST','/v1/rules/evaluate',9,{ruleset:'consumer_presentment@v22',facts:{country:cu.country,age:cu.age,limitations:cu.lim,kyc_status:cu.kyc,past_due:cu.pastDue,open_loans:cu.open,sanctions_match:false}},{result:presOk?'PASS':'FAIL',failed:pres.rs.filter(r=>r.ok===false).map(r=>r.n)});
+  ev('presentment-service',presOk?'presentment.eligible':'presentment.suppressed',{customer:cu.id,channel,reason_codes:presOk?[]:cu.lim.map(l=>'ACCOUNT_'+l)});
+ };
+ const decCalls=(from)=>{
+  call(from,'application-service','POST','/v1/applications',58,{customer_id:cu.id,product_family:'pay_later',channel,merchant_id:J==='checkout'?MER[S.m].mid:null,order_id:J==='checkout'?ord:null,amount:{value:c,currency:'USD'},consents:{soft_pull:true,consent_id:id('cns',8)}},{id:app,state:'SUBMITTED'});
+  call('application-service','fraud-service','POST','/v1/fraud/assessments',140,{application_id:app,device_id:id('dev',8),email_age_days:cu.tenure,ip_geo:cu.state},{score:cu.fraud,decision:cu.fraud<=650?'ALLOW':'DENY'});
+  call('application-service','credit-data','POST','/v1/credit-reports',610,{application_id:app,pull_type:'soft',bureau:'bureau_a'},{score:cu.score,tradelines:cu.file==='thin'?2:14,inquiries_6m:1,thin_file:cu.file==='thin',report_id:id('rpt',8)});
+  call('credit-data','bureau','POST','/consumer/v3/soft-inquiry',520,{permissible_purpose:'account_review_soft',subject_ref:cu.id},{status:'HIT',score_model:'score_v9'});
+  call('application-service','decision-service','POST','/v1/decisions',96,{application_id:app,policy:'pay_later_US@v31',attributes:{credit_score:cu.score,pd_pct:cu.pd,fraud_score:cu.fraud,monthly_income:cu.income,thin_file:cu.file==='thin'}},
+   dcl?{id:dec,outcome:'DECLINED',reason_codes:[...(cu.score!==null&&cu.score<600?['SCORE_BELOW_MIN']:[]),...(cu.pd>9?['PD_ABOVE_MAX']:[]),...(cu.fraud>650?['FRAUD_SCORE']:[])]}
+      :{id:dec,outcome:'APPROVED',spend_power:cu.spend,eligible_products:cu.file==='thin'?['pay_in_4_US']:['pay_in_4_US','pay_monthly_US'],risk_tier:cu.tier});
+  if(dcl){ev('decision-service','application.declined',{application_id:app,reason_codes:['SCORE_BELOW_MIN','PD_ABOVE_MAX']});ev('decision-service','adverse_action.queued',{application_id:app,deliver_by:ymd(addD(30)),channel:'email'},true);return}
+  call('application-service','offer-service','POST','/v1/offers',44,{decision_id:dec,amount:c,merchant_pricing:J==='checkout'?'standard':'card_rails'},{offers:offers.map(o=>o.ok?{id:'ofr_'+o.id,plan:o.code,term:o.n,apr:o.apr,installment:o.pay,finance_charge:o.fin,expires_in_s:1800}:{plan:o.code,term:o.n,available:false,reason:o.why})});
+  ev('decision-service','application.decisioned',{application_id:app,outcome:sel?'APPROVED':'COUNTER',spend_power:cu.spend});
+  ev('offer-service','offers.presented',{application_id:app,offer_count:offers.filter(o=>o.ok).length});
+ };
+ const acceptCalls=(from,state)=>{
+  call(from,'offer-service','POST',`/v1/offers/ofr_${sel.id}/accept`,72,{application_id:app,disclosure_version:'TILA-2026.11',esign_consent:true,autopay:{instrument_id:'pi_debit_4821'}},{loan_id:loan,state});
+  call('loan-service','document-service','POST','/v1/documents',120,{template:'loan_agreement_pay_later@v7',loan_id:loan},{document_id:id('doc',8),sha256:id('h',16).slice(2).toLowerCase()});
+  call('loan-service','bank-routing','POST','/v1/bank-routing',35,{loan_id:loan,state:cu.state,amount:c,product:sel.code},{bank:'harbor_state_bank',program:'HSB-PL-01',reason:'licensed state, amount within bank limit'});
+  ev('offer-service','offer.accepted',{loan_id:loan,plan:sel.code,term:sel.n,apr:sel.apr});
+ };
+ const declineStop=()=>{if(dcl){end('no','Declined at credit decision');return true}if(noOffer){end('no','Approved for less than the cart');return true}return false};
+
+ /* ===== online checkout ===== */
+ if(J==='checkout'){
+  const m=MER[S.m],mr=merchantRules(m,c),mOk=mr.rs.every(r=>r.ok!==false);
+  step('The shopper is on the merchant\'s product page. Kitepay\'s script asks whether this merchant may show pay-later messaging for this price. No customer data is used yet.',
+   ()=>scrCart(m,c,mOk),[mr],'Merchant site');
+  call('merchant-site','kitepay-sdk','JS','kitepay.messages.render({ amount: '+c+', placement: "product" })',4,{client_id:m.mid,amount:c},null,{st:'-'});
+  call('kitepay-sdk','merchant-service','GET',`/v1/merchants/${m.mid}/eligibility?amount=${c}&currency=USD`,28,null,{eligible:mOk,products:mOk?['pay_in_4_US','pay_monthly_US']:[],reason_codes:mOk?[]:mr.rs.filter(r=>r.ok===false).map(r=>r.n)});
+  call('merchant-service','rules-engine','POST','/v1/rules/evaluate',8,{ruleset:'merchant_presentment@v14',facts:{status:m.status,pay_later_enabled:m.pl,mcc:m.mcc,chargeback_ratio_90d:m.cb,amount:c,country:'US'}},{result:mOk?'PASS':'FAIL'});
+  if(mOk){const rep=offersFor(cu,c,false).filter(o=>o.ok);call('kitepay-sdk','offer-service','GET',`/v1/messaging/quote?amount=${c}`,19,null,{representative:true,credit_check:false,pay_in_4:rep.find(o=>o.id==='pi4')?{installment:calc(PLANS[0],c).pay}:null,monthly_from:rep.filter(o=>o.apr>0).slice(-1).map(o=>({term:o.n,payment:o.pay,apr:o.apr}))[0]||null})}
+  ev('merchant-service',mOk?'merchant.presentment.eligible':'merchant.presentment.suppressed',{merchant_id:m.mid,amount:c});
+
+  step(mOk?'At checkout the merchant creates an order with Kitepay as the payment source. The cart is re-checked: item categories, ship-to country and amount.':'The merchant\'s checkout asks which payment methods to show. Kitepay returns cards and wallet only: pay later is never rendered, so there is nothing to decline.',
+   ()=>scrCheckout(m,c,mOk),mOk?[mr,cartRules(m,c)]:[mr],'Merchant checkout');
+  call('merchant-site','merchant-server','POST','/checkout/submit',40,{cart_id:id('cart',6)},null,{st:200});
+  call('merchant-server','checkout-api','GET',`/v2/payment-methods?merchant=${m.mid}&amount=${c}`,26,null,{methods:mOk?['card','kitepay_wallet','kitepay_pay_later']:['card','kitepay_wallet']});
+  if(!mOk){end('no','Pay later hidden: merchant rule failed');return finish(steps,stop,ctx)}
+  call('merchant-server','checkout-api','POST','/v2/checkout/orders',85,{intent:'CAPTURE',purchase_units:[{amount:{currency_code:'USD',value:(c/100).toFixed(2)},items:[{name:m.item,category:'PHYSICAL_GOODS',quantity:1}],shipping:{country:'US'}}],payment_source:{kitepay_pay_later:{}}},{id:ord,status:'CREATED',links:[{rel:'approve',href:`https://checkout.kitepay.example/approve?token=${ord}`}]});
+  call('checkout-api','rules-engine','POST','/v1/rules/evaluate',7,{ruleset:'checkout_cart@v5',facts:{item_categories:['PHYSICAL_GOODS'],ship_country:'US',amount:c}},{result:'PASS'});
+  ev('checkout-api','checkout.order.created',{order_id:ord,merchant_id:m.mid,amount:c});
+
+  step('The Kitepay sheet opens over the merchant page. Login and a one-time code establish who the shopper is; then presentment rules decide whether this person may see pay-later offers at all.',
+   ()=>scrLogin(cu),[riskRules(cu),pres],'Kitepay sheet');
+  call('kitepay-web','auth-service','POST','/v1/oauth/authorize',180,{login_hint:cu.email,otp:'••••••',client_id:'checkout_web'},{access_token:'eyJ…',customer_id:cu.id,mfa:'otp_sms'},{h:H(false)});
+  call('auth-service','fraud-service','POST','/v1/risk/sessions',75,{device_id:id('dev',8),ip:'203.0.113.24',user_agent:'Mobile Safari'},{risk_score:cu.fraud,decision:'ALLOW'});
+  presCalls('checkout-api');
+  if(!presOk){
+   step('Presentment failed for this shopper, so the sheet shows pay with balance or card instead. The reason is logged as an event for product and risk to size; it is not shown as a credit decision.',()=>scrUnavailable(cu,'checkout'),[pres],'Kitepay sheet');
+   end('no','Offer not shown: consumer presentment failed');return finish(steps,stop,ctx)}
+
+  step(dcl?'The application is created and a soft credit pull runs. Credit policy declines: the sheet says so plainly, and an adverse action notice is queued to email within 30 days.':'The application is created, fraud and a soft credit pull run, and the decision service returns spending power. The offer service prices every plan for this cart and marks the ones this shopper cannot take, with a reason.',
+   ()=>scrOffers(ctx),[decRules(cu,sel)],'Kitepay sheet');
+  decCalls('kitepay-web');
+  if(declineStop())return finish(steps,stop,ctx);
+
+  step('The shopper reviews the plan: payment schedule, the Truth in Lending box and autopay. Agreeing accepts the offer and generates the loan agreement with the originating bank.',
+   ()=>scrReview(ctx,'checkout'),[acceptRules(sel)],'Kitepay sheet');
+  acceptCalls('kitepay-web','APPROVED_PENDING_CAPTURE');
+
+  step('Back on the merchant site. The merchant captures the order, the loan books on the captured amount, the first payment is collected (Pay in 4) and the merchant is paid in full, less its fee, the next business day.',
+   ()=>scrConfirm(m,ctx),[G('Booking and settlement','booking@v4','Finance + Payments',[R('Capture amount',fm(c),'≤ approved order amount',true),R('Originating bank limit','Harbor State Bank','≤ $5,000 per loan, state licensed',true),ctl('Merchant settlement','T+1 ACH','gross less 4.99% + $0.49'),ctl('First payment',sel.apr===0?'today':'in 1 month',sel.apr===0?'25% at checkout':'monthly from next month')])],'Merchant site');
+  call('merchant-server','checkout-api','POST',`/v2/checkout/orders/${ord}/capture`,140,{},{id:ord,status:'COMPLETED',capture:{id:id('cap',8),amount:c}});
+  call('checkout-api','loan-service','POST',`/v1/loans/${loan}/book`,90,{capture_amount:c,order_id:ord},{state:'ACTIVE',schedule:schedule(sel).map(s=>({due:ymd(s.d),amount:s.a}))});
+  call('loan-service','harbor-state-bank','POST','/partner/v1/loans',260,{program:'HSB-PL-01',loan_ref:loan,principal:c,apr:sel.apr,term:sel.n},{bank_loan_id:id('HSB',8),status:'ORIGINATED'});
+  if(sel.apr===0)call('loan-service','payments-service','POST','/v1/payments/debits',110,{loan_id:loan,instrument_id:'pi_debit_4821',amount:sel.first,reason:'installment_1'},{id:id('pay',8),status:'PENDING',rail:'debit_card'});
+  call('checkout-api','settlement-service','POST','/v1/settlements',40,{merchant_id:m.mid,order_id:ord,gross:c},{fee:Math.round(c*.0499)+49,net:c-Math.round(c*.0499)-49,payout_date:ymd(addD(1)),rail:'ach'});
+  ev('loan-service','loan.booked',{loan_id:loan,principal:c,plan:sel.code});
+  ev('settlement-service','merchant.settlement.scheduled',{merchant_id:m.mid,net:c-Math.round(c*.0499)-49});
+  ev('notification-service','notification.sent',{template:'plan_started',channel:'email+push'});
+  end('ok','Order placed and loan booked');return finish(steps,stop,ctx);
+ }
+
+ /* ===== direct application in Kitepay ===== */
+ if(J==='apply'){
+  const pk=S.m,p=DPROD[pk],isCard=pk==='card',dd=directDecision(cu,pk);
+  step('The shopper is browsing the Kitepay app, not shopping at a merchant. Presentment decides which borrowing entry points render: Pay in 4, Pay monthly, Pay in store and the Kitepay Credit Card. Product availability rules check state and age.',
+   ()=>scrHome(cu,presOk,pk),[pres,availRules(cu)],'Kitepay app');
+  presCalls('kitepay-app');
+  call('kitepay-app','product-service','GET',`/v1/products?state=${cu.state}&channel=direct`,24,null,{products:presOk?Object.values(DPROD).map(x=>({code:x.code,name:x.name,entry_point:true})):[]});
+  if(!presOk){end('no','Entry points not shown: consumer presentment failed');return finish(steps,stop,ctx)}
+
+  step(`The shopper opens ${p.name}. The product page shows rates, limits and how the credit check works, from the disclosure version Compliance has approved for this state.`,
+   ()=>scrProduct(pk),[G('Disclosures','disclosures@v12','Compliance',[ctl('Disclosure shown',isCard?'Card pricing table (Schumer box)':'Pay later summary; full TILA box at each purchase',isCard?'APR, fees, grace period':'per-purchase closed-end disclosure'),ctl('Credit check',isCard?'hard inquiry on submit':'soft inquiry only','stated before the form'),ctl('State',cu.state,'disclosure variant by state')])],'Kitepay app');
+  call('kitepay-app','product-service','GET',`/v1/products/${p.code}/terms?state=${cu.state}`,30,null,{code:p.code,apr:p.aprTxt,limits:p.limTxt,late_fee:isCard?'up to $30':'none'});
+  call('product-service','disclosure-service','GET',`/v1/disclosures/${p.code}?state=${cu.state}`,22,null,{version:isCard?'CARD-PRICING-2026.10':'PAYLATER-SUMMARY-2026.11',format:'html'});
+  ev('product-service','product.viewed',{customer:cu.id,product:p.code,channel:'direct'});
+
+  step('The application form is prefilled from the Kitepay profile; the shopper adds income and housing cost and confirms their SSN. On submit, identity verification (CIP), sanctions and application fraud checks run before any credit data is pulled.',
+   ()=>scrForm(cu,pk,c),[kycRules(cu)],'Kitepay app');
+  call('kitepay-app','application-service','POST','/v1/applications',70,{customer_id:cu.id,product:p.code,channel:'direct',requested_amount:isCard?null:c,applicant:{legal_name:cu.name.replace('.',''),dob:'••••-••-••',ssn:'•••-••-'+cu.ssn4,address:{state:cu.state,country:'US'},annual_income:cu.income*12,housing_monthly:cu.housing,employment:'full_time'},consents:{esign:true,credit_check:isCard?'hard':'soft'}},{id:app,state:'SUBMITTED'});
+  call('application-service','identity-service','POST','/v1/identity/verifications',90,{application_id:app,checks:['cip','ssn_name_dob','address','phone','synthetic_id']},{status:'VERIFIED'});
+  call('identity-service','identity-vendor','POST','/kyc/v2/verify',420,{name:cu.name,dob:'••••',ssn_last4:cu.ssn4,state:cu.state},{name_dob_ssn:'MATCH',address:'MATCH',phone_tenure_days:cu.tenure,synthetic_id_score:212});
+  call('application-service','compliance-screening','POST','/v1/screenings',64,{subject:cu.id,lists:['OFAC_SDN','OFAC_NONSDN']},{match:false});
+  call('application-service','fraud-service','POST','/v1/fraud/assessments',140,{application_id:app,device_id:id('dev',8)},{score:cu.fraud,decision:cu.fraud<=650?'ALLOW':'DENY'});
+  ev('application-service','application.submitted',{application_id:app,product:p.code,channel:'direct'});
+
+  step(dd.ok?`Credit data is pulled (${isCard?'hard inquiry for the card':'soft inquiry for pay later'}) and the decision service applies the ${isCard?'card':'pay later'} policy, including debt-to-income${isCard?' and ability to pay under the CARD Act':''}. Approved: the line is set from the score band and income.`:'Credit data is pulled and policy declines. The app says so plainly and an adverse action notice with the main reasons is queued to email within 30 days.',
+   ()=>scrResult(cu,pk,dd),[directRules(cu,pk,dd)],'Kitepay app');
+  call('application-service','credit-data','POST','/v1/credit-reports',610,{application_id:app,pull_type:isCard?'hard':'soft',bureau:'bureau_a'},{score:cu.score,thin_file:cu.file==='thin',tradelines:cu.file==='thin'?2:14,report_id:id('rpt',8)});
+  call('credit-data','bureau','POST',isCard?'/consumer/v3/hard-inquiry':'/consumer/v3/soft-inquiry',520,{permissible_purpose:isCard?'credit_application':'account_review_soft',subject_ref:cu.id},{status:'HIT'});
+  call('application-service','decision-service','POST','/v1/decisions',96,{application_id:app,policy:isCard?'credit_card_US@v18':'pay_later_US@v31',product:p.code,attributes:{credit_score:cu.score,pd_pct:cu.pd,fraud_score:cu.fraud,dti_pct:dd.dti,thin_file:cu.file==='thin'}},dd.ok?{id:dec,outcome:'APPROVED',[isCard?'credit_line':'spending_power']:dd.line,...(isCard?{apr:24.99,apr_type:'variable'}:{valid_days:30})}:{id:dec,outcome:'DECLINED',reason_codes:dd.reasons});
+  if(!dd.ok){ev('decision-service','application.declined',{application_id:app,reason_codes:dd.reasons},true);ev('decision-service','adverse_action.queued',{application_id:app,deliver_by:ymd(addD(30)),channel:'email'},true);end('no','Application declined');return finish(steps,stop,ctx)}
+  ev('decision-service','application.approved',{application_id:app,product:p.code,amount:dd.line});
+
+  const line=id(isCard?'acct':'line',8);
+  step(isCard?'The shopper accepts the card. A revolving account opens with the issuing bank, a virtual card number is issued at once so the card can be used today, and the physical card is ordered from the card bureau.':'The shopper accepts. No loan exists yet: Kitepay saves a spending-power line on the account. Each purchase later creates its own plan against it, with its own disclosure.',
+   ()=>scrActivate(cu,pk,dd),[G('Acceptance','direct_acceptance@v2','Compliance',[R('E-sign consent','yes','required',true),R('Terms version',isCard?'CARDHOLDER-2026.10':'PAYLATER-2026.11','latest approved',true),R('Autopay','debit •• 4821',isCard?'optional':'required for pay later',true)])],'Kitepay app');
+  if(isCard){
+   call('kitepay-app','card-account-service','POST','/v1/card-accounts',90,{customer_id:cu.id,product:'credit_card_US',credit_line:dd.line,apr:24.99,esign:true},{account_id:line,state:'OPEN'});
+   call('card-account-service','ridgeline-national-bank','POST','/partner/v1/card-accounts',240,{program:'RNB-CC-02',account_ref:line,credit_line:dd.line},{bank_account_id:id('RNB',8),status:'OPENED'});
+   call('card-account-service','issuer-processor','POST','/issuing/v1/cards',200,{account:line,type:'virtual',use:'until_physical_activates'},{token:id('card',8),last4:'5520',state:'ACTIVE'});
+   call('card-account-service','issuer-processor','POST','/issuing/v1/cards',180,{account:line,type:'physical',shipping:{method:'standard',state:cu.state}},{token:id('card',8),last4:'5520',state:'PENDING_PRODUCTION'});
+   call('issuer-processor','card-bureau','POST','/v1/orders',300,{embossing:{name:cu.name.toUpperCase()},card_design:'kitepay_cobalt'},{order_id:id('ord',8),ships_by:ymd(addD(3))});
+   ev('card-account-service','card_account.opened',{account_id:line,credit_line:dd.line});
+  }else{
+   call('kitepay-app','credit-line-service','POST','/v1/credit-lines',60,{customer_id:cu.id,type:'pay_later_spending_power',amount:dd.line,products:pk==='monthly'?['pay_monthly_US']:['pay_in_4_US','pay_monthly_US'],channels:pk==='instore'?['in_store_wallet','virtual_card']:['online_checkout','virtual_card'],expires_at:ymd(addD(30))},{line_id:line,state:'ACTIVE'});
+   call('credit-line-service','document-service','POST','/v1/documents',110,{template:'pay_later_terms@v5',line_id:line},{document_id:id('doc',8)});
+   ev('credit-line-service','credit_line.opened',{line_id:line,amount:dd.line,valid_until:ymd(addD(30))});
+  }
+
+  step(isCard?'The card sits in the Kitepay wallet, ready to add to Apple Wallet and use anywhere. The physical card follows in the post.':'The approval sits in the Kitepay wallet. Next time the shopper checks out with Kitepay, or asks for a 48-hour virtual card, the decision is already made; only the per-purchase checks run.',
+   ()=>scrReady(cu,pk,dd),[G('Using it later','wallet_usage@v3','Product',[ctl('Shows up in','Kitepay wallet, checkout, app',''),ctl('Valid for',isCard?'open-ended revolving line':'30 days','re-checked at each purchase'),ctl('Each purchase',isCard?'card authorization against available credit':'creates a plan; virtual card is single use, 48 hours, capped at the approval','')])],'Kitepay app');
+  call('credit-line-service','wallet-service','PUT',`/v1/wallets/${cu.id}/instruments/${line}`,40,{type:isCard?'credit_card':'pay_later_line',available:dd.line,actions:isCard?['add_to_apple_wallet','show_card']:['use_at_checkout','get_virtual_card','add_to_apple_wallet']},{ok:true},{st:200});
+  ev('notification-service','notification.sent',{template:isCard?'card_approved':'pay_later_ready',channel:'push+email'});
+  end('ok',isCard?'Card account opened':'Approved and saved to the wallet');return finish(steps,stop,ctx);
+ }
+
+ /* ===== pay later to go: virtual card online, or wallet tap in store ===== */
+ const pos=J==='pos',sc=S.m,expire=sc==='expire',over=sc==='over';
+ const used=pos?(sc==='luckyc'?MER.luckyc:MER.bright):(sc==='lucky'?MER.lucky:MER.trail);
+ const charge=over?Math.round(c*1.0825):c,expAt=addH(48);
+ const controls=G('Card controls set at issuance','vcc_to_go_controls@v10','Card Products + Fraud',[ctl('Use','single use','closes after first capture'),ctl('Where','any merchant',pos?'contactless through Apple Wallet':'online, card not present'),ctl('Restricted categories','7995, 6051, 4829, 5993, 6211','compliance backstop, declined'),ctl('Maximum authorization',fm(c),'= approved amount, no tolerance'),ctl('Active for','48 hours','until '+fdt(expAt)),ctl('If unused','expires','card closed, loan voided, nothing owed')]);
+ step(`In the Kitepay app the shopper asks for Pay Later to go before ${pos?'heading to a store':'shopping online'}. No merchant is chosen: the approval will travel as a single-use virtual card that works anywhere cards are accepted. Presentment runs first.`,
+  ()=>scrToGo(c,presOk,pos),[pres],'Kitepay app');
+ presCalls('kitepay-app');
+ if(!presOk){end('no','Offer not shown: consumer presentment failed');return finish(steps,stop,ctx)}
+ step(dcl?'Soft pull and decision run. Credit policy declines; the app shows the outcome and queues the adverse action notice.':'Decision and offers, as in every journey. The plan chosen here is the loan the card will draw on.',()=>scrOffers(ctx),[decRules(cu,sel)],'Kitepay app');
+ decCalls('kitepay-app');
+ if(declineStop())return finish(steps,stop,ctx);
+ const issue=()=>{
+  call('kitepay-app','card-issuing-service','POST','/v1/virtual-cards',60,{loan_id:loan,purpose:'pay_later_to_go'},{card_id:card,state:'ACTIVE',expires_at:stamp(172800000)});
+  call('card-issuing-service','issuer-processor','POST','/issuing/v1/cards',240,{program:'kitepay_vcc_ridgeline',type:'virtual',spending_controls:{single_use:true,blocked_mcc:Object.keys(RESTRICTED),max_auth_amount:c,card_present:pos?'wallet_only':false,expires_at:stamp(172800000)},metadata:{loan_id:loan}},{token:card,last4:pos?'7731':'4210',exp_month:12,exp_year:2028,bin_sponsor:'ridgeline_national_bank'});
+  call('card-issuing-service','card-lifecycle-scheduler','POST','/v1/jobs',12,{type:'expire_if_unused',card_id:card,run_at:stamp(172800000)},{job_id:id('job',8)});
+  ev('card-issuing-service','card.issued',{card_id:card,loan_id:loan,controls:'single_use,any_merchant,amount_cap,48h'});
+ };
+ if(!pos){
+  step('The shopper agrees. The loan is approved but not funded, and nothing is owed until the card is used.',()=>scrReview(ctx,'vcc'),[acceptRules(sel)],'Kitepay app');
+  acceptCalls('kitepay-app','APPROVED_AWAITING_AUTHORIZATION');
+  step(`Kitepay asks its issuer processor for a single-use virtual card on a Ridgeline National Bank BIN. It works at any merchant, is capped at exactly ${fm(c)} and stays active for 48 hours. A lifecycle job is scheduled to expire it if unused.`,
+   ()=>scrCard(c,expAt),[controls],'Kitepay app');
+  issue();
+  call('kitepay-app','pci-vault','POST','/v1/vault/reveal-sessions',45,{card_id:card,ttl_s:300},{reveal_url:'https://vault.kitepay.example/r/'+id('rv',8),note:'PAN shown in a vault iframe; Kitepay core never stores it'});
+ }else{
+  step('The shopper agrees. Kitepay issues the same single-use, 48-hour card used online, enabled for contactless through Apple Wallet and capped at the approved amount.',
+   ()=>scrReview(ctx,'pos'),[acceptRules(sel),controls],'Kitepay app');
+  acceptCalls('kitepay-app','APPROVED_AWAITING_AUTHORIZATION');issue();
+  step('One tap adds the card to Apple Wallet by in-app push provisioning. The network\'s token service creates a device token (DPAN) after asking Kitepay to approve it. App-initiated with a low-risk device is the green path: no extra code needed.',
+   ()=>scrWallet(c),[G('Token provisioning','token_provisioning@v4','Fraud Risk + Card Products',[R('Card active and linked to approved loan','ACTIVE','state = ACTIVE',true),R('Provisioning source','in-app push','in-app = green path',true),R('Wallet device risk score','4 of 5','≥ 3 green, 2 yellow (OTP), 1 decline',true),R('Kitepay account tenure',cu.tenure+' days','≥ 30 days',cu.tenure>=30),R('Tokens on this card','0','≤ 1 device',true)])],'Apple Wallet');
+  call('kitepay-app','card-issuing-service','POST',`/v1/cards/${card}/push-provisioning`,85,{wallet:'apple_pay',certificates:['MIIC…leaf','MIIC…sub'],nonce:'b3f1…',nonce_signature:'9a0c…'},{encrypted_pass_data:'eyJhbGciOi…',activation_data:'TUlJ…',ephemeral_public_key:'BFl2…'});
+  call('card-issuing-service','issuer-processor','POST',`/issuing/v1/cards/${card}/provisioning-payload`,120,{wallet:'apple_pay'},{encrypted_payload:'…'});
+  call('apple-wallet','network-tsp','POST','/tokenize',300,{encrypted_card_data:'…',device:{type:'iPhone',score:4},source:'in_app'},{status:'PENDING_ISSUER'});
+  call('network-tsp','issuer-processor','ISO','Token authorization request (0100, tokenization)',110,{tar:{funding_pan:'4859 •••• •••• 7731',wallet:'apple_pay',device_score:4,account_score:5,source:'in_app'}},{forwarded:true});
+  call('issuer-processor','token-decision','POST','/webhooks/issuing/tokens',70,{card_token:card,wallet:'apple_pay',device_score:4,provisioning_source:'in_app',device_id:id('dvc',8)},{decision:'APPROVE',path:'green'});
+  call('network-tsp','apple-wallet','POST','/token/activate',140,{token_ref:tok,dpan_last4:'0918',status:'ACTIVE'},{ok:true});
+  ev('token-decision','card.token.activated',{card_id:card,token_ref:tok,wallet:'apple_pay',dpan_last4:'0918'});
+ }
+
+ if(expire){
+  const s=step('48 hours pass and the card is never used. The scheduled lifecycle job expires it: the card closes at the processor'+(pos?', the wallet token is deleted':'')+', the approved loan is voided and nothing is owed. Only a soft inquiry was ever made.',
+   ()=>scrExpired(pos,c),[G('Card expiry','vcc_lifecycle@v3','Card Products',[R('Hours since issue','48','≥ 48 and unused → expire',true),R('Captures on card','0','0 → void the loan',true),ctl('Credit impact','soft inquiry only','no effect on credit score'),ctl('Next time','apply again any time','new card, new 48 hours')])],'Kitepay app');
+  s.lbl='48 hours pass, unused';t+=172800000;
+  call('card-lifecycle-scheduler','card-issuing-service','POST',`/v1/virtual-cards/${card}/expire`,30,{job:'expire_if_unused',captures:0},{state:'EXPIRED'});
+  call('card-issuing-service','issuer-processor','POST',`/issuing/v1/cards/${card}/close`,60,{reason:'expired_unused'},{state:'CLOSED'});
+  if(pos)call('issuer-processor','network-tsp','POST','/token/lifecycle',90,{token_ref:tok,action:'DELETE'},{status:'DELETED'});
+  call('card-issuing-service','loan-service','POST',`/v1/loans/${loan}/void`,40,{reason:'card_expired_unused'},{state:'VOIDED',amount_owed:0});
+  ev('card-issuing-service','card.expired',{card_id:card,reason:'unused_48h'});
+  ev('loan-service','loan.voided',{loan_id:loan,reason:'card_expired_unused'});
+  ev('notification-service','notification.sent',{template:'card_expired_no_charge',channel:'push'});
+  end('go','Card expired unused: no charge');return finish(steps,stop,ctx);
+ }
+
+ const mccOk=!RESTRICTED[used.mcc],amtOk=charge<=c,ok=mccOk&&amtOk,code=!mccOk?'57':!amtOk?'51':'00',reason=!mccOk?'MCC_RESTRICTED':!amtOk?'AMOUNT_ABOVE_APPROVAL':'';
+ const say=ok?(pos?`At ${used.name} the shopper taps their phone. The terminal sends the device token and a one-time cryptogram; the network swaps the token for the real card number and checks the cryptogram, then the issuer processor asks Kitepay to approve in real time.`:`The shopper buys at ${used.name}, a store with no Kitepay integration, and enters the card in its normal card form. The authorization travels merchant → acquirer → card network → issuer processor, which asks Kitepay in real time (just-in-time funding) to approve against the plan.`)
+  :!amtOk?`With tax the total comes to ${fm(charge)}, above the approved ${fm(c)}. The card is capped at exactly the approved amount, so Kitepay declines (response 51). The card stays usable until its 48 hours are up for a total within the cap.`
+  :`The card works almost anywhere, but a short compliance blocklist still applies: gambling, cash equivalents and money transfers. The charge at ${used.name} is declined (response 57).`;
+ step(say,()=>pos?scrTap(used,charge,ok,code):scrMerchantCard(used,charge,ok,code),[authRules(pos,used,c,charge)],pos?'Apple Wallet + terminal':'Merchant checkout');
+ authCalls(call,ev,pos,used,charge,ok,code,reason,ctx);
+ if(!ok){end('no',!amtOk?'Declined: above the approved amount':'Declined: restricted category');return finish(steps,stop,ctx)}
+ step((pos?'The receipt prints and the plan is live in the app. ':'The merchant ships and captures. ')+'Clearing arrives from the network, usually the next day; the loan books on the cleared amount, the first payment is taken and the single-use card closes. The store was paid through normal card settlement and never knew it was a loan.',
+  ()=>pos?scrPlan(used,ctx):scrConfirm(used,ctx),[G('Clearing and booking','vcc_clearing@v4','Finance + Card Operations',[R('Clearing matches authorization',fm(c),'≤ authorized amount',true),R('Card single use','closed after capture','close on first clearing',true),ctl('Expiry job','cancelled','card already used'),ctl('Merchant paid by','card settlement','acquirer, T+1 or T+2')])],pos?'Kitepay app':'Merchant site');
+ clearCalls(call,ev,c,ctx,id);
+ end('ok','Purchase cleared and loan booked');return finish(steps,stop,ctx);
+}
+function finish(steps,stop,ctx){return{steps,stop,ctx}}
+
+function authRules(pos,used,c,charge){
+ const rs=[R('Card active, not yet used','ACTIVE, 0 captures','single use',true),R('Within 48-hour window','issued 3 h ago','≤ 48 h since issue',true)];
+ if(pos)rs.push(R('Token active and device-bound','ACTIVE','DPAN on 1 device',true),R('Entry mode','07 contactless','wallet tap only',true),R('Cryptogram validated by network','valid','ARQC verified',true));
+ else rs.push(R('Card not present: CVV and expiry','CVV match','CVV = M',true));
+ rs.push(R('Restricted category',used.mcc+' '+used.mn,'not 7995, 6051, 4829, 5993, 6211',!RESTRICTED[used.mcc]),R('Amount within approval',fm(charge),'≤ '+fm(c)+' (no tolerance)',charge<=c),R('Velocity','1 attempt','≤ 3 per hour',true));
+ return G('Card authorization (just-in-time)',pos?'card_auth_pos@v10':'card_auth_ecom@v10','Card Products + Fraud',rs);
+}
+function authCalls(call,ev,pos,used,c,ok,code,reason,ctx){
+ const src=pos?'pos-terminal':'merchant-gateway',stan=String(100000+(c%899999)).slice(-6);
+ const iso=(mti,extra)=>({MTI:mti,DE2:pos?'4859 •••• •••• 0918 (DPAN)':'4859 •••• •••• 4210',DE3:'000000',DE4:String(c).padStart(12,'0'),DE11:stan,DE18:used.mcc,DE22:pos?'071 (contactless chip)':'812 (e-commerce)',DE41:'TID00417',DE42:used.mid,DE43:used.name.toUpperCase()+(pos?' SAN JOSE CA':' WWW US'),DE49:'840',...(pos?{DE55:'9F26 ARQC 8A1C…, 9F36 ATC 0007'}:{ECI:'07'}),...extra});
+ const txt={'00':' approved','51':' insufficient funds / over limit','57':' transaction not permitted to cardholder'}[code];
+ call(src,'acquirer','ISO','0100 authorization request',pos?180:120,iso('0100',{}),null,{st:'→'});
+ call('acquirer','card-network','ISO','0100 authorization request',40,iso('0100',{}),null,{st:'→'});
+ if(pos)call('card-network','network-tsp','INT','detokenize + validate cryptogram',35,{dpan:'•••• 0918',cryptogram:'ARQC 8A1C…',domain:'contactless'},{fpan:'•••• 7731',cryptogram:'VALID',token_ref:ctx.tok});
+ call('card-network','issuer-processor','ISO','0100 authorization request',45,iso('0100',pos?{DE2:'4859 •••• •••• 7731 (FPAN)',token_ref:ctx.tok}:{}),null,{st:'→'});
+ call('issuer-processor','auth-decision','POST','/webhooks/issuing/authorizations',30,{card_token:ctx.card,amount:c,currency:'USD',merchant:{name:used.name.toUpperCase(),mcc:used.mcc,acceptor_id:used.mid},entry_mode:pos?'contactless':'ecommerce',card_present:pos,...(pos?{wallet:'apple_pay',token_ref:ctx.tok}:{cvv_result:'M',avs_result:'Y'}),respond_within_ms:1500},{approved:ok,amount:ok?c:0,...(ok?{}:{decline_reason:reason})});
+ call('auth-decision','rules-engine','POST','/v1/rules/evaluate',6,{ruleset:pos?'card_auth_pos@v10':'card_auth_ecom@v10',facts:{mcc:used.mcc,amount:c,approved_amount:ctx.c,hours_since_issue:3,captures:0,card_state:'ACTIVE'}},{result:ok?'PASS':'FAIL',failed:ok?[]:[reason]});
+ if(ok)call('auth-decision','loan-service','POST',`/v1/loans/${ctx.loan}/authorizations`,25,{auth_amount:c,card_token:ctx.card},{state:'AUTHORIZED',hold:c});
+ call('issuer-processor','card-network','ISO','0110 authorization response',40,{MTI:'0110',DE11:stan,DE38:ok?'A7Q2K9':'',DE39:code+txt},null,{st:code,bad:!ok});
+ call('card-network','acquirer','ISO','0110 authorization response',30,{MTI:'0110',DE39:code},null,{st:code,bad:!ok});
+ call('acquirer',src,'ISO','0110 authorization response',pos?90:60,{MTI:'0110',DE39:code,display:ok?'APPROVED':'DECLINED'},null,{st:code,bad:!ok});
+ ev('auth-decision',ok?'card.authorization.approved':'card.authorization.declined',{card_id:ctx.card,amount:c,mcc:used.mcc,response_code:code,...(ok?{}:{reason})},!ok);
+}
+function clearCalls(call,ev,c,ctx,id){
+ call('card-network','issuer-processor','FILE','clearing record, first presentment (1240)',0,{MTI:'1240',DE4:String(c).padStart(12,'0'),DE31:id('ARN',10),settlement_date:ymd(addD(1))},null,{st:'→'});
+ call('issuer-processor','card-issuing-service','POST','/webhooks/issuing/transactions',40,{type:'capture',card_token:ctx.card,amount:c,interchange_earned:Math.round(c*.018)},{ok:true});
+ call('card-issuing-service','loan-service','POST',`/v1/loans/${ctx.loan}/book`,90,{cleared_amount:c},{state:'ACTIVE',schedule:schedule(ctx.sel).map(s=>({due:ymd(s.d),amount:s.a}))});
+ call('loan-service','harbor-state-bank','POST','/partner/v1/loans',260,{program:'HSB-PL-01',loan_ref:ctx.loan,principal:c,apr:ctx.sel.apr,term:ctx.sel.n},{status:'ORIGINATED'});
+ if(ctx.sel.apr===0)call('loan-service','payments-service','POST','/v1/payments/debits',110,{loan_id:ctx.loan,amount:ctx.sel.first,reason:'installment_1'},{status:'PENDING',rail:'debit_card'});
+ call('card-issuing-service','issuer-processor','POST',`/issuing/v1/cards/${ctx.card}/close`,60,{reason:'single_use_complete'},{state:'CLOSED'});
+ call('treasury-service','issuer-processor','POST','/issuing/v1/settlement/fund',80,{settlement_date:ymd(addD(1)),amount:c-Math.round(c*.018),account:'ridgeline_settlement_••91'},{status:'SCHEDULED'});
+ ev('loan-service','loan.booked',{loan_id:ctx.loan,principal:c,plan:ctx.sel.code});
+ ev('card-issuing-service','card.closed',{card_id:ctx.card});
+ ev('notification-service','notification.sent',{template:'plan_started',channel:'push'});
+}
+
+/* ---------- phone screens ---------- */
+const sb=(dark)=>`<div class="sb"><span>9:41</span><span style="display:flex;gap:6px;align-items:center"><svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg><i></i></span></div>`;
+const kite=`<svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 1 L18 9 L10 19 L2 9 Z" fill="#1438ff"/><path d="M10 1 L10 19 M2 9 L18 9" stroke="#fff" stroke-width="1.4"/></svg>`;
+const kpl=(t='kitepay')=>`<div class="kpl">${kite}<span>${t}</span></div>`;
+const nx=(t,cls='kp')=>`<button class="pbtn ${cls}" data-act="next" type="button">${esc(t)}</button>`;
+function art(a,col){
+ if(a==='esp')return`<svg viewBox="0 0 120 90" width="100%" height="120"><rect width="120" height="90" fill="#efe9df"/><rect x="34" y="14" width="52" height="58" rx="6" fill="#3b2a1e"/><rect x="38" y="18" width="44" height="12" rx="3" fill="#c9b79c"/><rect x="50" y="36" width="20" height="6" rx="2" fill="#1a120c"/><rect x="56" y="42" width="8" height="8" fill="#1a120c"/><rect x="50" y="58" width="20" height="12" rx="2" fill="#fff"/><rect x="28" y="72" width="64" height="6" rx="3" fill="#2a1d14"/></svg>`;
+ if(a==='tent')return`<svg viewBox="0 0 120 90" width="100%" height="120"><rect width="120" height="90" fill="#dfe9df"/><path d="M14 74 L60 18 L106 74 Z" fill="#2f5d3a"/><path d="M60 18 L106 74 L74 74 Z" fill="#244a2e"/><path d="M60 40 L48 74 L72 74 Z" fill="#14281a"/><rect x="0" y="74" width="120" height="16" fill="#b9c8b4"/></svg>`;
+ return`<svg viewBox="0 0 120 90" width="100%" height="120"><rect width="120" height="90" fill="#eceef0"/><rect x="36" y="22" width="48" height="48" rx="8" fill="${col}"/><rect x="44" y="30" width="32" height="10" rx="3" fill="#fff" opacity=".85"/></svg>`;
+}
+function scrCart(m,c,ok){
+ const rep=offersFor(CUS.dana,c,false).filter(o=>o.ok),p4=rep.find(o=>o.id==='pi4'),mo=rep.filter(o=>o.apr>0).slice(-1)[0];
+ const msg=ok&&rep.length?`<div class="msg">${p4?`Pay in 4 interest-free payments of <b>${fm(p4.pay)}</b>`:''}${p4&&mo?' or ':''}${mo?`as low as <b>${fm(mo.pay)}/mo</b>`:''} with <b>Kitepay</b>. <u>Learn more</u></div>`:'';
+ return sb()+`<div class="url">${esc(m.dom)}</div><div class="mh" style="background:${m.col}"><span>${esc(m.name)}</span><span>Cart (1)</span></div><div class="pc">${art(m.art,m.col)}<div><div class="pt">${esc(m.item)}</div><div class="ps">Qty 1 · ships in 2 days</div></div><div class="prow" style="font-size:20px"><b>${fm(c)}</b></div>${msg}${ok?'':'<div class="ps">No pay-later messaging: the merchant rules did not pass, so Kitepay\'s script renders nothing.</div>'}<div class="pcard"><div class="prow"><span>Subtotal</span><b>${fm(c)}</b></div><div class="prow ps"><span>Shipping</span><span>Free</span></div><div class="prow"><span>Total</span><b>${fm(c)}</b></div></div>${nx('Checkout','')}</div>`;
+}
+function scrCheckout(m,c,ok){
+ const opt=(t,s,on)=>`<div class="pm ${on?'on':''}"><span class="dot"></span><div><b>${t}</b>${s?`<div class="ps">${s}</div>`:''}</div></div>`;
+ const p4=calc(PLANS[0],c);
+ return sb()+`<div class="url">${esc(m.dom)}/checkout</div><div class="mh" style="background:${m.col}"><span>${esc(m.name)}</span><span>Checkout</span></div><div class="pc"><div class="pcard"><div class="ps">Ship to</div><b>${esc(CUS[S.c].name)} · 418 Alder St, San Jose CA</b></div><div class="ps" style="margin-top:4px">Payment method</div>
+ ${opt('Credit or debit card','',!ok)}${opt('Kitepay','Pay with your balance or linked bank',false)}${ok?opt(`Kitepay Pay Later`,c<=150000&&c>=3000?`4 interest-free payments of ${fm(p4.pay)}, or pay monthly`:'Pay monthly with Kitepay',true):''}
+ <div class="pcard"><div class="prow"><span>Order total</span><b>${fm(c)}</b></div></div>${ok?nx('Continue with Kitepay'):nx('Pay with card','')}</div>`;
+}
+function scrLogin(cu){
+ return sb()+`<div class="url">checkout.kitepay.example</div><div class="pc" style="padding-top:14px">${kpl()}<div class="pt">Log in to pay later</div><div class="field">Email<b>${esc(cu.email)}</b></div><div class="ps">We sent a code to the phone ending ${cu.ph}.</div><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px">${'482913'.split('').map(d=>`<div class="field" style="text-align:center"><b>${d}</b></div>`).join('')}</div><div class="ps">By continuing you agree that Kitepay may check your eligibility with a soft credit inquiry, which does not affect your credit score.</div>${nx('Log in')}</div>`;
+}
+function scrUnavailable(cu,j){
+ return sb()+`<div class="url">${j==='checkout'?'checkout.kitepay.example':'Kitepay'}</div><div class="pc" style="padding-top:14px">${kpl()}<div class="pt">Pay Later isn't available right now</div><div class="ps">There's a hold on your Kitepay account. You can still pay with your Kitepay balance or a card.</div><div class="pcard"><b>Resolve account hold</b><div class="ps">Confirm your identity in Account center to restore all features.</div></div>${j==='checkout'?nx('Pay with balance or card','ln'):''}</div>`;
+}
+function scrOffers(x){
+ const {cu,c,offers,sel}=x;
+ if(declined(cu))return sb()+`<div class="pc" style="padding-top:18px">${kpl()}<div class="pt">We can't approve Pay Later for this purchase</div><div class="ps">This decision was based in part on information from a consumer reporting agency. We'll email you a notice with the main reasons and your free credit report rights within 30 days.</div><div class="pcard"><b>You can still pay</b><div class="ps">Use your Kitepay balance or a linked card.</div></div>${x.J==='checkout'?nx('Choose another way to pay','ln'):''}</div>`;
+ if(!sel)return sb()+`<div class="pc" style="padding-top:18px">${kpl()}<div class="pt">You're approved for up to ${fm0(cu.spend)}</div><div class="ps">This purchase of ${fm(c)} is above your approved amount. Try a smaller cart, or pay part with another method.</div>${offers.map(o=>`<div class="opt na"><span class="dot"></span><b>${o.name}</b><span></span><span class="sub">${esc(o.why)}</span></div>`).join('')}</div>`;
+ return sb()+`<div class="pc" style="padding-top:14px">${kpl()}<div class="pt">How do you want to pay ${fm(c)}?</div>${offers.map(o=>`<button type="button" class="opt ${o.ok&&o.id===sel.id?'on':''} ${o.ok?'':'na'}" ${o.ok?`data-offer="${o.id}"`:'disabled'}><span class="dot"></span><b>${o.name}${o.apr===0&&o.ok?'<span class="badge">0% APR</span>':''}</b><span class="amt">${o.ok?fm(o.pay)+(o.apr?'/mo':''):''}</span><span class="sub">${o.ok?(o.apr===0?`4 payments ${o.every}, first due today · no interest, no fees`:`${o.n} payments · ${o.apr}% APR · interest ${fm(o.fin)} · total ${fm(o.total)}`):esc(o.why)}</span></button>`).join('')}<div class="ps">Checking your options didn't affect your credit score. Loans are made by Harbor State Bank.</div>${nx('Continue')}</div>`;
+}
+function scrReview(x,j){
+ const {c,sel}=x,sc=schedule(sel);
+ return sb()+`<div class="pc" style="padding-top:14px">${kpl()}<div class="pt">${esc(sel.name)}</div><div class="sched">${sc.slice(0,4).map((s,i)=>`<div class="prow"><span>${i===0&&sel.apr===0?'Today':fd(s.d)}</span><b>${fm(s.a)}</b></div>`).join('')}${sc.length>4?`<div class="ps">…and ${sc.length-4} more monthly payments</div>`:''}</div>
+ <div class="tila"><div>Annual percentage rate<b>${sel.apr.toFixed(2)}%</b></div><div>Finance charge<b>${fm(sel.fin)}</b></div><div>Amount financed<b>${fm(c)}</b></div><div>Total of payments<b>${fm(sel.total)}</b></div></div>
+ <div class="ps">Autopay from debit card •• 4821. ${j==='checkout'?'':j==='vcc'?`We'll make a one-time card for up to ${fm(c)}, active 48 hours, that works anywhere cards are accepted.`:`We'll make a one-time card for Apple Wallet, up to ${fm(c)}, active 48 hours.`}</div><div class="ps">☑ I agree to the loan agreement with Harbor State Bank and to e-sign.</div>${nx(j==='checkout'?'Agree and pay':'Agree and get card')}</div>`;
+}
+function scrConfirm(m,x){
+ const {c,sel}=x;
+ return sb()+`<div class="url">${esc(m.dom)}/order</div><div class="mh" style="background:${m.col}"><span>${esc(m.name)}</span><span></span></div><div class="pc"><div class="ok-ic">✓</div><div class="pt" style="text-align:center">Thanks, your order is placed</div><div class="ps" style="text-align:center">Order ${esc(x.ord)} · ${fm(c)}</div><div class="pcard"><div class="prow"><span>Paid with</span><b>Kitepay Pay Later</b></div><div class="prow ps"><span>${esc(sel.name)}</span><span>${sel.apr===0?fm(sel.first)+' paid today':'first payment '+fd(addM(1))}</span></div></div><div class="notif">${kpl('Kitepay')}<b>Your plan has started</b>${sel.apr===0?`Next payment ${fm(sel.pay)} on ${fd(addD(14))}.`:`${sel.n} payments of ${fm(sel.pay)}, first on ${fd(addM(1))}.`}</div></div>`;
+}
+function scrToGo(c,ok,pos){
+ if(!ok)return scrUnavailable(CUS[S.c],'vcc');
+ return sb()+`<div class="pc" style="padding-top:14px">${kpl()}<div class="pt">Pay Later to go</div><div class="ps">Get approved now, then shop anywhere ${pos?'in store with Apple Wallet':'online'} with a one-time card.</div><div class="field">How much do you want to spend?<b>${fm(c)}</b></div><div class="pcard ps"><b style="color:#151515">How the card works</b><br>Use it once, at any store that takes cards. It's active for 48 hours and covers up to your approved amount, including tax and shipping. If you don't use it, it expires and you owe nothing.</div>${nx('See my plans')}</div>`;
+}
+function scrCard(c,exp){
+ return sb()+`<div class="pc" style="padding-top:14px">${kpl()}<div class="pt">Your Pay Later card</div><div class="vcc"><div class="prow"><b>kitepay</b><span style="font-size:12px">virtual · one-time</span></div><div class="num">4859 2207 1388 4210</div><div class="row"><span>EXP 12/28 &nbsp; CVV 314</span><b>up to ${fm(c)}</b></div></div><div class="f2"><button class="pbtn ln" type="button" style="margin:0;padding:10px">Copy number</button><button class="pbtn ln" type="button" style="margin:0;padding:10px">Copy CVV</button></div><div class="pcard ps">Use once, anywhere cards are accepted, for up to ${fm(c)} including tax and shipping. Active until <b style="color:#151515">${esc(fdt(exp))}</b>. Your plan starts when a store charges the card; if it isn't used, it expires and you owe nothing.</div>${nx('Shop now')}</div>`;
+}
+function scrMerchantCard(m,c,ok,code){
+ const banner=ok?'':`<div class="pcard" style="border-color:#c4271a;color:#c4271a"><b>Your card was declined (${code})</b><div class="ps">${code==='51'?'The total is above the card\'s approved amount.':'This card can\'t be used for this type of purchase.'}</div></div>`;
+ return sb()+`<div class="url">${esc(m.dom)}/checkout</div><div class="mh" style="background:${m.col}"><span>${esc(m.name)}</span><span>Payment</span></div><div class="pc"><div class="ps">Card details</div><div class="field">Card number<b>4859 2207 1388 4210</b></div><div class="f2"><div class="field">Expiry<b>12/28</b></div><div class="field">CVV<b>314</b></div></div><div class="pcard"><div class="prow"><span>${esc(m.item)}</span><b>${fm(Math.min(c,Math.round(S.amt*100)))}</b></div>${c>Math.round(S.amt*100)?`<div class="prow ps"><span>Tax</span><span>${fm(c-Math.round(S.amt*100))}</span></div>`:''}<div class="prow"><span>Total</span><b>${fm(c)}</b></div></div>${banner}${ok?nx('Place order '+fm(c),''):''}</div>`;
+}
+function scrWallet(c){
+ return sb(true)+`<div class="pc" style="padding-top:14px"><div class="pt">Add to Apple Wallet</div><div class="vcc" style="transform:scale(.92)"><div class="prow"><b>kitepay</b><span style="font-size:12px">Pay Later</span></div><div class="num">•••• 7731</div><div class="row"><span>${esc(CUS[S.c].name)}</span><b>up to ${fm(c)}</b></div></div><div class="ps" style="color:#bbb">Card added. Verified by Kitepay. Use it once with Apple Pay in the next 48 hours.</div><div class="pcard" style="border-color:#333"><div class="prow"><span>Device account number</span><b>•••• 0918</b></div><div class="ps" style="color:#999">A device-only number stands in for the card number; the store never sees the real one.</div></div>${nx('Done','ln')}</div>`;
+}
+function scrTap(m,c,ok,code){
+ return sb(true)+`<div class="pc" style="padding-top:10px"><div class="vcc" style="transform:scale(.9);margin:-6px 0"><div class="prow"><b>kitepay</b><span style="font-size:12px">Pay Later</span></div><div class="num">•••• 0918</div><div class="row"><span>Apple Pay</span><b></b></div></div><div class="${ok?'ok-ic':'ok-ic no-ic'}">${ok?'✓':'!'}</div><div class="pt" style="text-align:center">${ok?'Done':'Declined'}</div></div><div class="term"><div class="lcd"><span>${esc(m.name.toUpperCase())}</span><span>TOTAL ${fm(c)}</span><b>${ok?'APPROVED A7Q2K9':'DECLINED '+code}</b></div><div class="ps" style="color:#bbb;text-align:center;margin-top:6px">${ok?'Contactless · remove device':code==='51'?'Over card limit':'Try another payment method'}</div></div><div style="padding:12px 18px">${ok?nx('Next'):''}</div>`;
+}
+function scrExpired(pos,c){
+ return sb()+`<div class="pc" style="padding-top:14px"><div class="notif" style="background:#eef0ff">${kpl('Kitepay')}<b>Your Pay Later card expired</b>It wasn't used within 48 hours, so you weren't charged and no plan started.</div><div class="pt">No purchase, nothing owed</div><div class="vcc" style="filter:grayscale(1);opacity:.55"><div class="prow"><b>kitepay</b><span style="font-size:12px">expired</span></div><div class="num">•••• ${pos?'7731':'4210'}</div><div class="row"><span>${fm(c)} approval voided</span><b></b></div></div><div class="ps">${pos?'The card was also removed from Apple Wallet. ':''}Checking your options used a soft inquiry and didn't affect your credit score.</div><button class="pbtn kp" type="button">Get a new card</button></div>`;
+}
+
+/* ---------- direct application ---------- */
+const DPROD={
+ pi4:{name:'Pay in 4',code:'pay_in_4_US',sub:'4 interest-free payments',aprTxt:'0% APR',limTxt:'$30 to $1,500 per purchase',pts:['Split any purchase into 4 payments every 2 weeks','No interest, no late fees','Use at Kitepay checkout or with a 48-hour virtual card']},
+ monthly:{name:'Pay monthly',code:'pay_monthly_US',sub:'3 to 24 months',aprTxt:'7.99% to 19.99% APR',limTxt:'$199 to $5,000 per purchase',pts:['Fixed monthly payments, simple interest','Choose 3, 6, 12 or 24 months at each purchase','See total interest before you agree']},
+ instore:{name:'Pay in store',code:'pay_later_to_go_US',sub:'Tap with Apple Wallet',aprTxt:'0% to 19.99% APR',limTxt:'up to your approved amount',pts:['A one-time card for Apple Wallet','Use it at any store that takes contactless','Active 48 hours per purchase; expires if unused']},
+ card:{name:'Kitepay Credit Card',code:'credit_card_US',sub:'Physical and virtual card',aprTxt:'24.99% variable APR',limTxt:'credit line $1,000 to $10,000',pts:['2% back on every purchase','No annual fee','Virtual card number the moment you\'re approved']}
+};
+function directDecision(cu,pk){
+ const isCard=pk==='card',dti=Math.round((cu.housing+35000)/cu.income*100);
+ const sOk=isCard?(cu.score!==null&&cu.score>=640):pk==='monthly'?(cu.score!==null&&cu.score>=600):(cu.score===null||cu.score>=600);
+ const r=[];
+ if(cu.fraud>650)r.push('FRAUD_SCORE');
+ if(!sOk)r.push(cu.score===null?'INSUFFICIENT_CREDIT_HISTORY':'SCORE_BELOW_MIN');
+ if(cu.pd>9)r.push('PD_ABOVE_MAX');
+ if(dti>40)r.push('DTI_ABOVE_MAX');
+ return{ok:!r.length,reasons:r,dti,sOk,line:isCard?(cu.score>=700?400000:200000):cu.spend};
+}
+function directRules(cu,pk,dd){const isCard=pk==='card';return G('Credit decision',isCard?'credit_card_US@v18':'pay_later_US@v31','Credit Risk',[
+ ctl('Credit pull',isCard?'hard inquiry':'soft inquiry',isCard?'disclosed on product page':'no score impact'),
+ R('Fraud score',cu.fraud,'≤ 650',cu.fraud<=650),
+ R('Credit score',cu.score??'none, 2 tradelines',isCard?'≥ 640':pk==='monthly'?'≥ 600, established file':'≥ 600, or thin-file policy',dd.sOk),
+ R('Probability of default',cu.pd.toFixed(1)+'%','≤ 9.0%',cu.pd<=9),
+ R('Debt-to-income',dd.dti+'%','≤ 40%',dd.dti<=40),
+ ...(isCard?[R('Ability to pay (CARD Act)','residual '+fm0(cu.income-cu.housing-35000)+'/mo','covers minimum payment on full line',cu.income-cu.housing-35000>10000)]:[]),
+ R(isCard?'Credit line':'Spending power',dd.ok?fm0(dd.line):'none','grid by score band and income',dd.ok?null:false)])}
+function availRules(cu){return G('Product availability','product_catalog@v7','Product + Compliance',[
+ R('Pay later products offered in state',cu.state,'all states except restricted list',true),
+ R('Credit card offered in state',cu.state,'issuing bank lends in all states',true),
+ R('Age for credit card',cu.age,'≥ 21, or 18 to 20 with own income (CARD Act)',cu.age>=21)])}
+function kycRules(cu){return G('Identity verification (CIP / KYC)','kyc_direct@v6','Compliance + Fraud Risk',[
+ R('Name, date of birth and SSN match','match','bureau header + SSA check',true),
+ R('Address verified','match','residential, not a mail drop',true),
+ R('Phone ownership and tenure',cu.tenure+' days','≥ 90 days, else one-time code',true),
+ R('Synthetic identity score','212','≤ 700',true),
+ R('Sanctions screening','clear','no OFAC match',true),
+ R('Application fraud score',cu.fraud,'≤ 650',cu.fraud<=650)])}
+function scrHome(cu,ok,pk){
+ const tiles=Object.entries(DPROD).map(([k,p])=>`<div class="pm ${k===pk?'on':''}" style="grid-template-columns:1fr;gap:2px"><b>${p.name}</b><span class="ps">${p.sub}</span></div>`).join('');
+ return sb()+`<div class="pc" style="padding-top:14px">${kpl()}<div class="pt">Hi ${esc(cu.name.split(' ')[0])}</div><div class="pcard"><div class="ps">Kitepay balance</div><b style="font-size:22px">$214.60</b></div>`+
+ (ok?`<b style="margin-top:4px">Borrow with Kitepay</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${tiles}</div><div class="ps">Checking if you're approved for pay later doesn't affect your credit score.</div>${nx('Explore '+DPROD[pk].name)}`
+ :`<div class="pcard"><b>Borrowing isn't available right now</b><div class="ps">There's a hold on your account. Confirm your identity in Account center to restore all features.</div></div>`)+`</div>`;
+}
+function scrProduct(pk){
+ const p=DPROD[pk],isCard=pk==='card';
+ return sb()+`<div class="pc" style="padding-top:14px">${kpl()}${isCard?`<div class="vcc" style="background:linear-gradient(135deg,#111,#1438ff)"><div class="prow"><b>kitepay</b><span style="font-size:12px">credit</span></div><div class="num">•••• •••• •••• ••••</div><div class="row"><span>2% back</span><b>no annual fee</b></div></div>`:''}<div class="pt">${p.name}</div>${p.pts.map(x=>`<div class="prow" style="justify-content:flex-start;gap:8px"><span style="color:#1438ff;font-weight:800">✓</span><span>${x}</span></div>`).join('')}
+ <div class="tila"><div>APR<b>${p.aprTxt}</b></div><div>${isCard?'Annual fee':'Late fees'}<b>$0</b></div><div style="grid-column:1/-1">Limits<b style="white-space:normal">${p.limTxt}</b></div></div>
+ <div class="ps">${isCard?'Submitting an application results in a hard credit inquiry.':'Applying uses a soft credit inquiry and won\'t affect your credit score.'} Loans by Harbor State Bank; card issued by Ridgeline National Bank.</div>${nx(isCard?'Apply now':'Check if I\'m approved')}</div>`;
+}
+function scrForm(cu,pk,c){
+ const f=(l,v)=>`<div class="field">${l}<b>${esc(v)}</b></div>`;
+ return sb()+`<div class="pc" style="padding-top:14px">${kpl()}<div class="pt">Apply for ${DPROD[pk].name}</div><div class="ps">We filled in what we know from your profile.</div>
+ ${f('Legal name',cu.name.replace('.','')+(cu.name.endsWith('.')?'':''))}<div class="f2">${f('Date of birth','••/••/'+(2026-cu.age))}${f('SSN','•••-••-'+cu.ssn4)}</div>${f('Home address','418 Alder St, '+cu.state)}
+ <div class="f2">${f('Annual income',fm0(cu.income*12))}${f('Housing / month',fm0(cu.housing))}</div>${f('Employment','Full time')}${pk==='card'?'':f('How much do you want to be able to spend?',fm(c))}
+ <div class="ps">☑ I agree to e-sign and to ${pk==='card'?'a hard':'a soft'} credit inquiry.</div>${nx('Submit application')}</div>`;
+}
+function scrResult(cu,pk,dd){
+ const isCard=pk==='card';
+ if(!dd.ok)return sb()+`<div class="pc" style="padding-top:18px">${kpl()}<div class="ok-ic no-ic">!</div><div class="pt" style="text-align:center">We can't approve ${DPROD[pk].name} right now</div><div class="ps">This decision was based in part on information from a consumer reporting agency. We'll email a notice with the main reasons and your free credit report rights within 30 days.</div>${pk==='monthly'||isCard?`<div class="pcard"><b>You might still qualify for Pay in 4</b><div class="ps">It works with a thinner credit history.</div></div>`:''}</div>`;
+ return sb()+`<div class="pc" style="padding-top:18px">${kpl()}<div class="ok-ic">✓</div><div class="pt" style="text-align:center">You're approved</div><div style="text-align:center;font-size:34px;font-weight:800;color:#1438ff">${fm0(dd.line)}</div><div class="ps" style="text-align:center">${isCard?'credit line · 24.99% variable APR':'spending power · valid 30 days'}</div><div class="pcard ps">${isCard?'Your virtual card number is ready as soon as you accept. The physical card arrives by '+fd(addD(7))+'.':'Each purchase gets its own plan and disclosure. Your amount may change with each purchase.'}</div>${nx(isCard?'Accept card':'Accept and save')}</div>`;
+}
+function scrActivate(cu,pk,dd){
+ const isCard=pk==='card';
+ if(isCard)return sb()+`<div class="pc" style="padding-top:14px">${kpl()}<div class="pt">Your card is ready</div><div class="vcc" style="background:linear-gradient(135deg,#111,#1438ff)"><div class="prow"><b>kitepay</b><span style="font-size:12px">credit · virtual number</span></div><div class="num">4859 3310 0726 5520</div><div class="row"><span>${esc(cu.name.toUpperCase())}</span><b>${fm0(dd.line)} line</b></div></div><button class="pbtn" type="button" style="margin:0;background:#000">Add to Apple Wallet</button><div class="pcard ps">Physical card ordered · arrives by ${fd(addD(7))}. Same number, so you can start using it now.</div>${nx('Done')}</div>`;
+ return sb()+`<div class="pc" style="padding-top:14px">${kpl()}<div class="pt">${fm0(dd.line)} saved to your wallet</div><div class="pcard"><div class="prow"><b>${DPROD[pk].name}</b><span class="ps">until ${fd(addD(30))}</span></div></div><div class="ps"><b style="color:#151515">How to use it</b></div><div class="sched"><div>1. Choose Kitepay Pay Later at checkout, or</div><div>2. Get a one-time card that works anywhere for 48 hours${pk==='instore'?', and add it to Apple Wallet':''}.</div></div>${nx('Done')}</div>`;
+}
+function scrReady(cu,pk,dd){
+ const isCard=pk==='card';
+ return sb()+`<div class="pc" style="padding-top:14px"><div class="notif" style="background:#eef0ff"><b>Ready when you shop</b>${isCard?'Your Kitepay Credit Card is active.':'Your '+DPROD[pk].name+' approval is in your wallet.'}</div>${kpl()}<div class="pt">Wallet</div><div class="pcard"><div class="prow"><span>Kitepay balance</span><b>$214.60</b></div></div><div class="pcard" style="border:2px solid #1438ff"><div class="prow"><b>${DPROD[pk].name}</b><b>${fm0(dd.line)}</b></div><div class="ps">${isCard?'available credit · card •• 5520':'available to spend · '+DPROD[pk].aprTxt}</div></div>
+ <div class="f2">${isCard?'<button class="pbtn ln" type="button" style="margin:0;padding:10px">Show card</button><button class="pbtn ln" type="button" style="margin:0;padding:10px">Apple Wallet</button>':'<button class="pbtn ln" type="button" style="margin:0;padding:10px">Use at checkout</button><button class="pbtn ln" type="button" style="margin:0;padding:10px">Get 48-hour card</button>'}</div></div>`;
+}
+function scrPlan(m,x){
+ const {c,sel}=x;
+ return sb()+`<div class="pc" style="padding-top:14px">${kpl()}<div class="notif" style="background:#eef0ff"><b>${esc(m.name)} · ${fm(c)}</b>Paid with Pay Later. Your plan has started.</div><div class="pt">${esc(sel.name)}</div><div class="sched">${schedule(sel).slice(0,4).map((s,i)=>`<div class="prow"><span>${i===0&&sel.apr===0?'Paid today':fd(s.d)}</span><b>${fm(s.a)}</b></div>`).join('')}</div><div class="pcard ps">Returns go back to your plan: refunds reduce what you owe, starting with the last payment.</div></div>`;
+}
+
+/* ---------- render ---------- */
+const PREV={};
+function render(){
+ RUN=build();
+ const J=JOUR[S.j],n=RUN.steps.length;
+ for(const x of $('jour').children)x.setAttribute('aria-pressed',x.dataset.j===S.j);
+ if($('mer').value!==S.m)fillMer();
+ if(S.step>n-1)S.step=n-1;
+ const last=S.step===n-1;
+ $('rail').innerHTML=J.st.map((l,i)=>{const cls=i<n?(i===S.step?(last&&RUN.stop.kind==='no'?'cur stop':'cur'):i<S.step?'done':''):'off';return`<button class="stn ${cls}" data-st="${i}" type="button" ${i<n?'':'disabled'}><small>Step ${i+1}${i>=n?' · not reached':''}</small><b>${esc((RUN.steps[i]&&RUN.steps[i].lbl)||l)}</b></button>`}).join('');
+ const st=RUN.steps[S.step];
+ $('say').innerHTML=esc(st.say)+(last?` <span class="verdict ${RUN.stop.kind}">${esc(RUN.stop.text)}</span>`:'');
+ $('scr').className='scr'+(/Wallet/.test(st.note)?' dark':'');
+ $('scr').innerHTML=st.scr();
+ $('phn').textContent=st.note+' · step '+(S.step+1)+' of '+n;
+ $('back').disabled=S.step===0;$('next').disabled=last;
+ // calls
+ const all=[];RUN.steps.forEach((s,i)=>{if(i<=S.step)s.calls.forEach(cl=>all.push({...cl,si:i}))});
+ const key=S.j+S.m+S.c+S.amt;const fresh=PREV.key!==key||PREV.step!==S.step;PREV.key=key;PREV.step=S.step;
+ let k=0,html='';
+ RUN.steps.forEach((s,i)=>{if(i>S.step)return;html+=`<div class="grp ${i===S.step?'now':''}">Step ${i+1} · ${esc(s.lbl||J.st[i])}</div>`;
+  s.calls.forEach(cl=>{const idx=k++;const now=i===S.step;
+   html+=`<button type="button" class="call ${now?(fresh?'new':''):'old'} ${idx===S.sel?'sel':''}" style="--d:${s.calls.indexOf(cl)}" data-c="${idx}"><span class="n">${idx+1}</span><span class="who">${esc(cl.from)} → ${esc(cl.to)}${cl.ext?'<span class="tag ext">external</span>':''}${cl.ev?'<span class="tag ev">event</span>':''}</span><span class="rt ${cl.bad?'bad':''}">${cl.ev?'':esc(cl.st)} ${cl.ms?cl.ms+'ms':''}</span><span class="ep">${cl.ev?'':esc(cl.m)+' '}${esc(cl.p)}</span></button>`})});
+ $('calls').innerHTML=html;
+ const ms=RUN.steps[S.step].calls.reduce((a,b)=>a+b.ms,0);
+ $('cn').textContent=`${RUN.steps[S.step].calls.length} in this step · ${ms.toLocaleString()} ms · ${all.length} total`;
+ if(fresh){const g=$('calls').querySelector('.grp.now');if(g)$('calls').scrollTop=g.offsetTop-$('calls').offsetTop}
+ // detail
+ $('tRules').setAttribute('aria-selected',S.tab==='rules');$('tCall').setAttribute('aria-selected',S.tab==='call');
+ if(S.tab==='rules'||S.sel<0||!all[S.sel]){
+  $('det').innerHTML=st.rules.map(g=>{const f=g.rs.filter(r=>r.ok===false).length,ctlOnly=g.rs.every(r=>r.ok===null);
+   return`<div class="rg"><h3><span>${esc(g.g)}</span><span class="verdict ${ctlOnly?'go':f?'no':'ok'}">${ctlOnly?'configured':f?f+' failed':'passed'}</span></h3><div class="meta"><span class="mono">${esc(g.set)}</span> · owner: ${esc(g.own)}</div>${g.rs.map(r=>`<div class="rule"><span class="ic ${r.ok===null?'set':r.ok?'ok':'no'}">${r.ok===null?'•':r.ok?'✓':'✕'}</span><span>${esc(r.n)}</span><span class="v">${esc(r.v)}</span><span class="c">rule: ${esc(r.cfg)}</span></div>`).join('')}</div>`}).join('')+`<p class="note">Click any call on the left to read its request and response.</p>`;
+ }else{
+  const cl=all[S.sel];
+  $('det').innerHTML=`<dl class="kv"><dt>Step</dt><dd>${S.sel+1} of ${all.length} · ${esc(RUN.steps[cl.si].lbl||J.st[cl.si])}</dd><dt>From → to</dt><dd>${esc(cl.from)} → ${esc(cl.to)}</dd><dt>${cl.ev?'Event':'Call'}</dt><dd>${cl.ev?'':esc(cl.m)+' '}${esc(cl.p)}</dd><dt>Time</dt><dd>${esc(cl.at)}${cl.ms?' · '+cl.ms+' ms':''}</dd>${cl.ev?'':`<dt>Status</dt><dd class="${cl.bad?'bad':''}">${esc(cl.st)}</dd>`}</dl>`
+   +(cl.h&&!cl.ev&&!/ISO|FILE|JS|INT/.test(cl.m)?`<h3>Headers</h3><pre>${esc(Object.entries(cl.h).map(([a,b])=>a+': '+b).join('\n'))}</pre>`:'')
+   +`<h3>${cl.ev?'CloudEvent':/ISO|FILE/.test(cl.m)?'Message fields':'Request'}</h3><pre>${cl.req?esc(JSON.stringify(cl.req,null,2)):'(no body)'}</pre>`
+   +(cl.res?`<h3>Response</h3><pre>${esc(JSON.stringify(cl.res,null,2))}</pre>`:'');
+ }
+ renderBelow(all);
+}
+function renderBelow(all){
+ const cu=CUS[S.c],c=Math.round(S.amt*100);
+ const chips=AMTS.map(a=>`<button type="button" data-amt="${a}" aria-pressed="${a===S.amt}">$${a.toLocaleString()}</button>`).join('');
+ $('amts').innerHTML=chips;$('amts2').innerHTML=chips;
+ // plans
+ const per=offersFor(cu,c,true),rep=offersFor(cu,c,false),months=24;
+ $('plans').innerHTML=`<div class="prw h"><span>Plan</span><span>Payments over time (to scale, 24 months wide)</span><span class="num">Per payment</span><span class="num hide">Interest</span><span class="num">Total</span></div>`+
+  per.map((o,i)=>{const r=rep[i],span=o.apr===0?1.4:o.n,w=(span/months)*100;const blocks=Array.from({length:o.n},()=>`<i class="${o.fin>0?'int':''}" style="width:calc(${w/o.n}% - 2px)"></i>`).join('');
+   return`<div class="prw ${o.ok?'':'na'}"><span><b>${o.name}</b><br><span class="note">${o.apr}% APR · ${o.every}${o.ok?'':' · '+esc(o.why)}</span></span><span class="strip" title="${o.n} payments">${blocks}</span><span class="num">${fm(r.pay)}</span><span class="num hide">${fm(r.fin)}</span><span class="num">${fm(r.total)}</span></div>`}).join('');
+ $('planNote').textContent=`Figures for ${fm(c)}. Greyed rows are not available to ${cu.name} at this amount; the reason is what the shopper sees. Pay in 4 is drawn across its 6 weeks.`;
+ $('grid').innerHTML=`<thead><tr><th>Plan</th><th>Product code</th><th>Amount range</th><th>APR, tier A</th><th>Who qualifies</th><th>First payment</th></tr></thead><tbody>`+
+  PLANS.map(p=>`<tr><td>${p.name}</td><td class="mono">${p.code}</td><td>${fm0(p.min*100)} to ${fm0(p.max*100)}</td><td>${p.apr}%</td><td>${p.apr===0?'Approved, thin file allowed':'Established credit file, payment ≤ 15% of income'}</td><td>${p.apr===0?'Today, at checkout':'One month after purchase'}</td></tr>`).join('')+`</tbody>`;
+ // path
+ const P={
+  checkout:{h:'The message path for online checkout: no card rails',l:'The merchant integrated Kitepay\'s checkout API, so the loan and the order are linked directly and the merchant is paid by Kitepay over ACH.',hops:[['Shopper','Merchant site + Kitepay script','',0],['Merchant server','POST /v2/checkout/orders','~85 ms',0],['Kitepay checkout API','order, rules, sheet','',1],['Decision + offers','soft pull, policy, pricing','~1.5 s',1],['Harbor State Bank','originates the loan','partner API',2],['Kitepay settlement','merchant paid T+1, ACH','net of 4.99% + $0.49',1]]},
+  apply:{h:'The path of a direct application: approval now, money later',l:'No merchant and no purchase. The application runs the same identity, credit and decision services as checkout, then leaves an approved line in the wallet that later purchases draw on.',hops:[['Kitepay app','entry points by presentment','',1],['Application service','form, consents','~70 ms',1],['Identity vendor','CIP, SSN match, synthetic ID','~420 ms',2],['Credit bureau','soft, or hard for the card','~520 ms',2],['Decision service','policy, line size','~100 ms',1],['Wallet','spending power, or card account at Ridgeline','ready to use',1]]},
+  vcc:{h:'The message path for a card to go: ordinary card rails',l:'The card is not tied to a merchant. Any store sees a normal card; Kitepay decides in real time when the issuer processor calls its just-in-time funding webhook, checking single use, the 48-hour window and the approved amount, within about 1.5 seconds or the processor\'s stand-in rules decline.',hops:[['Any merchant checkout','PAN, expiry, CVV keyed','',2],['Acquirer','ISO 8583 0100','~120 ms',2],['Card network','routes on BIN','~40 ms',2],['Issuer processor','Ridgeline BIN sponsor','~45 ms',2],['Kitepay auth decision','JIT webhook, rules, loan hold','budget 1,500 ms',1],['Loan ledger','books on clearing','next day',1]]},
+  pos:{h:'The message path for a wallet tap in store',l:'The phone sends a device token (DPAN) and a one-time cryptogram. The network\'s token service swaps it for the real card number before the issuer processor asks Kitepay to decide.',hops:[['Apple Wallet','DPAN + cryptogram','',2],['Store terminal','EMV contactless, 0100','~180 ms',2],['Acquirer','to network','~40 ms',2],['Network + token service','DPAN → card number, ARQC check','~35 ms',2],['Issuer processor','Ridgeline BIN sponsor','~45 ms',2],['Kitepay auth decision','JIT webhook, rules, loan hold','budget 1,500 ms',1]]}
+ }[S.j];
+ $('pathH').textContent=P.h;$('pathL').textContent=P.l;
+ $('path').innerHTML=P.hops.map(([a,b,t,k])=>`<div class="hop ${k===1?'kp':k===2?'ex':''}"><b>${a}</b><span>${b}</span>${t?`<code>${t}</code>`:''}</div>`).join('');
+ $('rtab').innerHTML=`<thead><tr><th></th><th>Online checkout</th><th>Virtual card</th><th>In store, wallet tap</th></tr></thead><tbody>`+[
+  ['Merchant integration','Kitepay checkout API and script','None: any store that takes cards online','None: any contactless terminal'],
+  ['Merchant rules run','At page load and checkout (status, MCC, chargebacks, range)','None before purchase: works at any merchant; restricted-category backstop at authorization','Same as online'],
+  ['Card limits','Not a card','Single use, active 48 hours, capped at exactly the approved amount','Same card, tokenized into Apple Wallet'],
+  ['Message format','REST JSON','ISO 8583 over the card network, then JSON webhook','ISO 8583 with EMV data, token service, then JSON webhook'],
+  ['Loan state before purchase','Approved, pending capture','Approved, awaiting authorization; voided if the card expires unused','Same as online'],
+  ['Loan books on','Order capture','Clearing record','Clearing record'],
+  ['Merchant paid by','Kitepay, ACH T+1','Acquirer via card settlement','Acquirer via card settlement'],
+  ['Merchant cost','Kitepay merchant fee (sample 4.99% + $0.49)','Its normal card processing fee','Its normal card processing fee'],
+  ['Kitepay revenue','Merchant fee, plus interest on monthly plans','Interchange (sample 1.8%), plus interest','Interchange, plus interest'],
+  ['Refund path','Merchant refunds order through API; plan reduced','Card refund (credit) clears to card; plan reduced','Card refund at terminal; plan reduced'],
+  ['If Kitepay is slow or down','Checkout shows other payment methods','Processor stand-in declines','Processor stand-in declines']
+ ].map(r=>`<tr>${r.map((x,i)=>i?`<td>${x}</td>`:`<td><b>${x}</b></td>`).join('')}</tr>`).join('')+`</tbody>`;
+ // catalog
+ $('cat').innerHTML=`<thead><tr><th>Where it runs</th><th>Ruleset</th><th>Rules</th><th>Owner</th><th>On failure</th></tr></thead><tbody>`+[
+  ['Product page load','merchant_presentment@v14','Merchant active, pay later in contract, MCC not restricted, chargebacks ≤ 1%, cart $30 to $5,000, US/USD','Merchant Risk + Partnerships','Messaging and button not rendered'],
+  ['Checkout','checkout_cart@v5','No gift cards or cash equivalents, US ship-to, amount matches','Product + Compliance','Pay later hidden for this cart'],
+  ['Login','login_risk@v8','Device and session risk, one-time code','Fraud Risk','Step-up or block login'],
+  ['After login, before any credit data','consumer_presentment@v22','US resident, 18+, no account limitations, identity verified, no past due, < 5 open loans, sanctions clear','Product + Compliance','Offers not shown; reason logged, not a decline'],
+  ['Application','pay_later_US@v31','Fraud score, credit score floor or thin-file policy, PD, payment-to-income, spending power','Credit Risk','Decline with adverse action notice, or counter at a lower amount'],
+  ['Offer pricing','pricing_grid@v12','Plan ranges, APR by tier, merchant subsidy','Product + Pricing','Plan greyed with its reason'],
+  ['Acceptance','offer_acceptance@v3','Offer not expired, disclosure version, e-sign, autopay instrument','Compliance','Re-present offer'],
+  ['Direct apply: entry points','product_catalog@v7','Product offered in state, card age rule (21+, or own income)','Product + Compliance','Entry point not rendered'],
+  ['Direct apply: identity','kyc_direct@v6','Name, DOB and SSN match, address, phone tenure, synthetic ID, sanctions, application fraud','Compliance + Fraud Risk','Manual review or decline'],
+  ['Direct apply: credit','pay_later_US@v31 · credit_card_US@v18','Score floor by product, PD, debt-to-income, ability to pay for the card, line size','Credit Risk','Decline with adverse action notice'],
+  ['Card to go issuance','vcc_to_go_controls@v10','Single use, any merchant, restricted-category backstop, cap = approved amount, active 48 hours','Card Products + Fraud','Controls enforced at authorization'],
+  ['Card to go lifecycle','vcc_lifecycle@v3','Unused after 48 hours: expire card, delete wallet token, void loan','Card Products','Card closed, nothing owed'],
+  ['Wallet provisioning','token_provisioning@v4','Card active, source, device score, tenure, tokens per card','Fraud Risk + Card Products','Yellow path (one-time code) or decline'],
+  ['Card authorization','card_auth_ecom@v10 · card_auth_pos@v10','Single use, within 48 hours, restricted category, entry mode, cryptogram, amount ≤ approval, velocity','Card Products + Fraud','Decline, ISO response 57 (category) or 51 (over approval)'],
+  ['Clearing','vcc_clearing@v4','Cleared amount ≤ authorized, close single-use card','Finance + Card Operations','Exception queue, reconciliation']
+ ].map(r=>`<tr>${r.map((x,i)=>`<td class="${i===1?'mono':''}">${x}</td>`).join('')}</tr>`).join('')+`</tbody>`;
+ // events
+ const evs=all.filter(x=>x.ev);
+ $('evs').innerHTML=evs.length?evs.map(e=>`<div class="evr"><code class="note">${esc(e.at.slice(11,23))}</code><code class="${e.bad?'bad':''}">${esc(e.p)}</code><span class="note">${esc(e.from)}</span></div>`).join(''):'<p class="note">No events yet.</p>';
+ // money
+ const sel=RUN.ctx.sel,fee=Math.round(c*.0499)+49,ic=Math.round(c*.018),mdr=Math.round(c*.025);
+ const row=(a,b,v)=>`<div class="rule"><span class="ic set">•</span><span>${a}<br><span class="note">${b}</span></span><span class="v">${v}</span></div>`;
+ const done=RUN.stop.kind==='ok';
+ $('money').innerHTML=S.j==='apply'?`<p class="note">No money moves when an application is approved. ${RUN.stop.kind==='ok'?'The approval sits in the wallet; money moves when the shopper uses it, at checkout, on a card to go or with a tap in store. Pick one of those journeys to follow the money.':esc(RUN.stop.text)+'.'}</p>`:!sel||!done&&S.step===RUN.steps.length-1&&RUN.stop.kind!=='ok'?`<p class="note">No money moves in this run: ${esc(RUN.stop.text.toLowerCase())}.</p>`:
+  (S.j==='checkout'?row('Merchant receives',`ACH, ${fd(addD(1))}`,fm(c-fee))+row('Kitepay merchant fee','sample 4.99% + $0.49',fm(fee)):
+   row('Merchant receives','card settlement via its acquirer',fm(c-mdr))+row('Merchant card processing fee','sample 2.5%, paid to its acquirer',fm(mdr))+row('Kitepay funds settlement',`Ridgeline settlement account, ${fd(addD(1))}`,fm(c-ic))+row('Kitepay earns interchange','sample 1.8%',fm(ic)))
+  +row('Harbor State Bank originates','loan sold to Kitepay after hold period',fm(c))
+  +row('Shopper repays',`${sel.n} payments, ${sel.apr}% APR`,fm(sel.total))
+  +row('Interest to the lender','finance charge',fm(sel.fin))
+  +(done?'':'<p class="note" style="margin-top:8px">Projected; nothing has settled until the last step.</p>');
+}
+
+/* ---------- controls ---------- */
+function fillMer(){$('merL').textContent=JOUR[S.j].ml;$('amtL').textContent=JOUR[S.j].al;$('mer').innerHTML=JOUR[S.j].mer.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('');$('mer').value=S.m}
+function reset(){S.step=0;S.sel=-1;S.tab='rules';stopPlay();render()}
+$('jour').innerHTML=Object.entries(JOUR).map(([k,v])=>`<button type="button" data-j="${k}" aria-pressed="${k===S.j}">${v.name}</button>`).join('');
+$('cus').innerHTML=Object.entries(CUS).map(([k,v])=>`<option value="${k}">${esc(v.lbl)}</option>`).join('');
+fillMer();
+$('jour').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(!b)return;S.j=b.dataset.j;S.m=JOUR[S.j].mer[0][0];for(const x of $('jour').children)x.setAttribute('aria-pressed',x===b);fillMer();reset()});
+$('mer').addEventListener('change',()=>{S.m=$('mer').value;reset()});
+$('cus').addEventListener('change',()=>{S.c=$('cus').value;S.offer=null;reset()});
+$('amt').addEventListener('change',()=>{let v=parseFloat($('amt').value);if(!(v>=10))v=10;if(v>10000)v=10000;S.amt=Math.round(v*100)/100;$('amt').value=S.amt;S.offer=null;reset()});
+$('ctrl').addEventListener('submit',e=>e.preventDefault());
+document.addEventListener('click',e=>{const a=e.target.closest('[data-amt]');if(!a)return;S.amt=+a.dataset.amt;$('amt').value=S.amt;S.offer=null;reset()});
+const go=d=>{const n=RUN.steps.length;const s=Math.max(0,Math.min(n-1,S.step+d));if(s!==S.step){S.step=s;S.sel=-1;S.tab='rules';render()}return s<n-1};
+$('next').addEventListener('click',()=>{stopPlay();go(1)});
+$('back').addEventListener('click',()=>{stopPlay();go(-1)});
+$('restart').addEventListener('click',reset);
+function stopPlay(){if(timer){clearInterval(timer);timer=null;$('play').textContent='Play'}}
+$('play').addEventListener('click',()=>{if(timer)return stopPlay();if(S.step>=RUN.steps.length-1){S.step=0;render()}$('play').textContent='Pause';timer=setInterval(()=>{if(!go(1))stopPlay()},2600)});
+$('rail').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b||b.disabled)return;stopPlay();S.step=+b.dataset.st;S.sel=-1;S.tab='rules';render()});
+$('scr').addEventListener('click',e=>{const o=e.target.closest('[data-offer]');if(o){S.offer=o.dataset.offer;render();return}if(e.target.closest('[data-act=next]')){stopPlay();go(1)}});
+$('calls').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;S.sel=+b.dataset.c;S.tab='call';render()});
+$('tRules').addEventListener('click',()=>{S.tab='rules';render()});
+$('tCall').addEventListener('click',()=>{S.tab='call';if(S.sel<0)S.sel=0;render()});
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;if(e.key==='ArrowRight'){stopPlay();go(1)}if(e.key==='ArrowLeft'){stopPlay();go(-1)}});
+S.step=3;render();
+}
+</script>
+</body>
+</html>
